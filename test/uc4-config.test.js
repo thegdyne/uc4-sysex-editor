@@ -154,3 +154,16 @@ test('repo: setups/*.json build cleanly', () => {
     const r = run('build', '-o', out);
     assert.equal(r.status, 0, r.stderr);
 });
+
+test('7. hardware fixture: real UC4 dump (2026-12-12) reads back its known edits', () => {
+    const hw = new Uint8Array(fs.readFileSync(path.join(FIX, 'hardware-2026-12-12.syx')));
+    assert.deepEqual(UC4.checkDump(hw).errors, []);
+    const push = {}, green = {};
+    for (let i = 1; i <= 8; i++) {
+        push[i] = { type: 'CC', cc: 90 + i };
+        green[i] = { type: 'CC', cc: 80 + i };
+    }
+    assert.deepEqual(JSON.parse(JSON.stringify(CFG.readSetup(hw, 1, { ref: FACTORY }))), { setup: 1, groups: { 1: { push }, 4: { green } } });
+    for (let s = 2; s <= 18; s++) assert.deepEqual(CFG.readSetup(hw, s, { ref: FACTORY }).groups, {}, `setup ${s}`);
+    assert.equal(CFG.diffDumps(FACTORY, hw).length, 32);
+});
