@@ -154,3 +154,12 @@ test('group name charset', () => {
     const acc = UC4.accessor(FACTORY);
     assert.equal(UC4.readGroupName(acc.get, 0, 0).display, 'GrP1');
 });
+
+test('specs/UC4_JSON_SCHEMA.md glyph table matches GLYPH_TABLE', () => {
+    const md = fs.readFileSync(path.join(__dirname, '..', 'specs', 'UC4_JSON_SCHEMA.md'), 'utf8');
+    const rows = [...md.matchAll(/^\| (\d+) \| `(.)` \|/gm)].map(m => [Number(m[1]), m[2]]);
+    const doc = Object.fromEntries(rows.filter(([v]) => v <= 30));
+    for (let v = 0; v <= 30; v++) assert.equal(doc[v], UC4.GLYPH_TABLE[v], `value ${v}`);
+    const extra = Object.fromEntries(rows.filter(([v]) => v > 31));
+    assert.deepEqual(extra, { 33: '-', 34: '_', 38: ' ' });
+});

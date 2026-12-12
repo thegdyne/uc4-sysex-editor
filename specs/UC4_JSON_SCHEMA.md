@@ -53,11 +53,13 @@ Group names are displayed on the UC4's 7-segment display and must follow specifi
 
 ### Canonical Glyph Charset
 
-The UC4's 7-segment display can only render these 32 characters:
+The UC4's 7-segment display renders these characters (values 0-30, plus 33, 34 and 38):
 
 ```
-0123456789AbCdEFGHIJLnOtPSrUY-_ 
+0123456789AbCdEFGHIJLUnOPqrStYh-_ 
 ```
+
+Source of truth: `GLYPH_TABLE` in `lib/uc4-sysex.js` (hardware verified). This table mirrors it.
 
 **Complete Character Table:**
 
@@ -84,17 +86,21 @@ The UC4's 7-segment display can only render these 32 characters:
 | 18 | `I` | Uppercase |
 | 19 | `J` | Uppercase |
 | 20 | `L` | Uppercase |
-| 21 | `n` | **Lowercase** (7-seg limitation) |
-| 22 | `O` | Uppercase |
-| 23 | `t` | **Lowercase** (7-seg limitation) |
+| 21 | `U` | Uppercase |
+| 22 | `n` | **Lowercase** (7-seg limitation) |
+| 23 | `O` | Uppercase |
 | 24 | `P` | Uppercase |
-| 25 | `S` | Uppercase |
+| 25 | `q` | **Lowercase** (looks like 9) |
 | 26 | `r` | **Lowercase** (7-seg limitation) |
-| 27 | `U` | Uppercase |
-| 28 | `Y` | Uppercase |
-| 29 | `-` | Hyphen |
-| 30 | `_` | Underscore |
-| 31 | ` ` | Space (blank segment) |
+| 27 | `S` | Uppercase |
+| 28 | `t` | **Lowercase** (7-seg limitation) |
+| 29 | `Y` | Uppercase |
+| 30 | `h` | **Lowercase** (distinct from `H` at 17) |
+| 31 | `?` | Unassigned; displays as Y on hardware. Do not use |
+| 33 | `-` | Hyphen |
+| 34 | `_` | Underscore |
+| 35-37 | | Segment patterns seen in some presets (not typeable) |
+| 38 | ` ` | Space (blank; factory Ableton names `rAC `, `PAn `) |
 
 ### Input Normalization
 
@@ -112,7 +118,8 @@ When creating JSON, input is normalized to canonical glyphs:
 | `e` | `E` | 7-seg shows uppercase |
 | `f` | `F` | 7-seg shows uppercase |
 | `g` | `G` | 7-seg shows uppercase |
-| `h` | `H` | 7-seg shows uppercase |
+| `h` | `h` | Lowercase h is its own glyph (30); `H` is 17 |
+| `Q` or `q` | `q` | 7-seg shows lowercase |
 | `i` | `I` | 7-seg shows uppercase |
 | `j` | `J` | 7-seg shows uppercase |
 | `l` | `L` | 7-seg shows uppercase |
@@ -122,7 +129,7 @@ When creating JSON, input is normalized to canonical glyphs:
 | `u` | `U` | 7-seg shows uppercase |
 | `y` | `Y` | 7-seg shows uppercase |
 
-**Invalid characters** (K, M, Q, V, W, X, Z, punctuation other than `-_`, Unicode) are **rejected** on import.
+**Invalid characters** (K, M, V, W, X, Z, punctuation other than `-_`, Unicode) are **rejected** by uc4ctl. The browser editor instead maps K and X to H, M to n, V and W to U, Z to 2.
 
 ### Name Examples
 
