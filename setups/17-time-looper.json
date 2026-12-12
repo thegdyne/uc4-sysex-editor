@@ -65,7 +65,7 @@
         "4": { "channel": 16, "type": "CC", "cc": 32, "lower": 0, "upper": 127, "mode": "Momentary" },
         "5": { "channel": 16, "type": "CC", "cc": 63, "lower": 0, "upper": 127, "mode": "Momentary" },
         "6": { "channel": 16, "type": "CC", "cc": 87, "lower": 0, "upper": 127, "mode": "Momentary" },
-        "7": { "channel": 16, "type": "CC", "cc": 66, "lower": 0, "upper": 127, "mode": "Momentary" },
+        "7": { "channel": 16, "type": "CC", "cc": 67, "lower": 0, "upper": 127, "mode": "Momentary" },
         "8": { "type": "OFF" }
       },
       "faders": {
@@ -107,7 +107,7 @@
         "1": {
           "channel": 16,
           "type": "CC",
-          "cc": 102,
+          "cc": 103,
           "lower": 0,
           "upper": 127,
           "mode": "Momentary",
@@ -125,7 +125,7 @@
         "3": {
           "channel": 16,
           "type": "CC",
-          "cc": 103,
+          "cc": 102,
           "lower": 0,
           "upper": 127,
           "mode": "Momentary",
@@ -215,7 +215,7 @@
         "1": {
           "channel": 16,
           "type": "CC",
-          "cc": 102,
+          "cc": 103,
           "lower": 0,
           "upper": 127,
           "mode": "Momentary",
@@ -233,7 +233,7 @@
         "3": {
           "channel": 16,
           "type": "CC",
-          "cc": 103,
+          "cc": 102,
           "lower": 0,
           "upper": 127,
           "mode": "Momentary",
