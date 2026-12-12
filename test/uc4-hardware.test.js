@@ -164,7 +164,8 @@ test('from-map --layout: places ids where the layout says; CCs and modes come fr
     assert.equal(config.groups[1].name, 'LooP');
     assert.equal(config.groups[2].name, 'SEt');
     assert.equal(config.groups[2].encoders[8], undefined);
-    assert.deepEqual(unnamed, [3]);
+    assert.deepEqual(unnamed, []);
+    assert.equal(config.groups[3].name, 'SEt2');
 });
 
 test('from-map --layout: fails on unknown id, missing id, duplicate, wrong control, tuning', () => {
@@ -179,4 +180,48 @@ test('from-map --layout: fails on unknown id, missing id, duplicate, wrong contr
     bad(g => { g[2].encoders[8] = g[1].push[6]; delete g[1].push[6]; }, 'belongs on a push button');
     bad(g => { g[3].push[2] = 'proto_tune_rv_size'; }, 'is a tuning parameter');
     bad(g => { g[1].knobs = {}; }, 'unknown key "knobs"');
+});
+
+// ---------- from-map --clear-rest ----------
+
+test('from-map --clear-rest: setup 17 sends no map CC except from the placed controls', () => {
+    const UC4 = require('../lib/uc4-sysex.js');
+    const { config, rows, cleared } = FROMMAP.fromMap(MAP, { setup: 17, channel: 16, layout: LAYOUT, layoutFile: 'l.json', clearRest: true });
+    assert.equal(cleared, 8 * 33 - rows.length);
+    const hw = new Uint8Array(fs.readFileSync(path.join(FIX, 'hardware-2026-12-12.syx')));
+    const buf = new Uint8Array(hw);
+    CFG.applyConfigs(buf, CFG.parseConfigs([{ obj: JSON.parse(JSON.stringify(config)), file: '17.json' }]));
+    assert.deepEqual(UC4.checkDump(buf).errors, []);
+
+    const mapCcs = new Set(MAP.parameters.map(p => p.cc));
+    const placed = new Map(rows.map(r => [`${r.group} ${r.control}`, r.cc]));
+    const s = CFG.readSetup(buf, 17, { full: true });
+    const label = { encoders: 'enc', push: 'push', green: 'green', faders: 'fader' };
+    let sending = 0;
+    for (const [g, grp] of Object.entries(s.groups)) {
+        for (const [key, controls] of Object.entries(grp)) {
+            if (key === 'name') continue;
+            const list = key === 'fader9' ? { 1: controls } : controls;
+            for (const [c, f] of Object.entries(list)) {
+                if (f.type === 'OFF') continue;
+                sending++;
+                const where = `${g} ${key === 'fader9' ? 'fader9' : label[key] + ' ' + c}`;
+                if (placed.has(where)) { assert.equal(f.cc, placed.get(where), where); continue; }
+                assert.equal(f.channel, 16, where);
+                assert.equal(f.cc, 3, where);
+                assert.ok(!mapCcs.has(f.cc), where);
+            }
+        }
+    }
+    assert.equal(sending, 8 * (8 + 8 + 1) + 17);
+
+    const s16 = CFG.readSetup(hw, 16, { full: true });
+    for (const grp of Object.values(s16.groups)) {
+        for (const key of ['encoders', 'faders']) for (const f of Object.values(grp[key])) assert.ok(!(f.channel === 16 && f.cc === 3), 'setup 16 sends CC 3 on ch 16');
+        assert.ok(!(grp.fader9.channel === 16 && grp.fader9.cc === 3));
+    }
+});
+
+test('from-map --clear-rest: fails if the clear CC is a map CC', () => {
+    assert.throws(() => FROMMAP.fromMap(MAP, { setup: 17, channel: 16, layout: LAYOUT, clearRest: true, clearCc: 14 }), /--clear-cc 14 is used by "proto_wet_time"/);
 });

@@ -49,8 +49,12 @@ any CC used by both would drive both, whichever UC4 setup is active. Keep CC 40-
 and check any new assignment on channel 16 against both rows.
 
 Regenerate setup 17 after a map change:
-`uc4ctl from-map ../time-looper/midi/midi-map.json --setup 17 --channel 16 --layout layouts/time-looper.json`
-(it fails if the layout names an id that is not in the map, or misses one).
+`uc4ctl from-map ../time-looper/midi/midi-map.json --setup 17 --channel 16 --layout layouts/time-looper.json --clear-rest`
+(it fails if the layout names an id that is not in the map, or misses one). `--clear-rest` makes every other control in
+setup 17 inert: buttons OFF, encoders, faders and Fader 9 send CC 3 on channel 16 (CC 3 is in neither the map nor setup 16).
+
+Only setup 17 is used with Time Looper. Setups 1-15 and 18 are not cleaned and may send CCs that Time Looper
+reacts to (it listens on all channels); that is accepted. Do not rely on a host channel filter (Logic has none).
 
 ## Rig
 

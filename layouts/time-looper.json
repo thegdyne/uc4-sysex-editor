@@ -47,6 +47,7 @@
       }
     },
     "3": {
+      "name": "SEt2",
       "push": {
         "1": "proto_ramp_sweep_top"
       }
