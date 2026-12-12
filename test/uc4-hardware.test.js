@@ -37,7 +37,7 @@ test('from-map: Time Looper layout follows the placement rules', () => {
         assert.equal(r.cc, p.cc, p.id);
         if (p.kind === 'continuous' || p.reaction === 'continuous') assert.match(r.control, /^enc /, p.id);
         if (p.kind === 'choice' && p.options.length === 3) assert.equal(r.mode, 'Momentary (steps)', p.id);
-        if (p.kind === 'toggle') assert.equal(r.mode, p.id === 'proto_loop_overdub' ? 'Momentary' : 'Toggle', p.id);
+        if (p.kind === 'toggle') assert.equal(r.mode, p.id === 'proto_loop_overdub' ? 'Momentary (hold)' : 'Momentary (flips)', p.id);
     }
     assert.equal(byId.proto_clock.control, 'enc 7');
 
@@ -47,7 +47,7 @@ test('from-map: Time Looper layout follows the placement rules', () => {
 
     const g1 = config.groups[1];
     assert.deepEqual(g1.encoders[1], { channel: 16, type: 'CCAb', cc: MAP.parameters[0].cc, min: 0, max: 127 });
-    assert.deepEqual(g1.push[5], { channel: 16, type: 'CC', cc: 33, lower: 0, upper: 127, mode: 'Toggle' });
+    assert.deepEqual(g1.push[5], { channel: 16, type: 'CC', cc: 33, lower: 0, upper: 127, mode: 'Momentary' });
     assert.equal(config.setup, 17);
     assert.equal(config.label, 'Time Looper');
     CFG.parseConfig(config, 'x');
@@ -161,8 +161,9 @@ const withLayout = (layout, more = {}) => FROMMAP.fromMap(MAP, { setup: 17, chan
 test('from-map --layout: places ids where the layout says; CCs and modes come from the map', () => {
     const { config, rows, unnamed } = withLayout(LAYOUT);
     const at = (g, ctl) => rows.find(r => r.group === g && r.control === ctl);
-    assert.equal(at(3, 'green 2').id, 'proto_loop_overdub');
-    assert.equal(at(3, 'green 2').mode, 'Momentary');
+    assert.equal(at(3, 'green 4').id, 'proto_loop_overdub');
+    assert.equal(at(3, 'green 4').mode, 'Momentary (hold)');
+    assert.equal(at(3, 'green 2').mode, 'Momentary (flips)');
     assert.equal(at(3, 'green 8').mode, 'Momentary');
     assert.equal(config.groups[3].green[1].display, 'Std');
     assert.equal(config.groups[4].green[8].display, 'Std');
@@ -171,7 +172,7 @@ test('from-map --layout: places ids where the layout says; CCs and modes come fr
     assert.equal(at(4, 'fader 1').id, at(1, 'enc 1').id);
     for (const r of rows) assert.equal(r.cc, MAP.parameters.find(p => p.id === r.id).cc, r.id);
     assert.deepEqual(new Set(rows.map(r => r.id)), new Set(MAP.parameters.map(p => p.id)));
-    assert.deepEqual(['PLAy', 'SHPE', 'rEUb', 'CorE'], [1, 2, 3, 4].map(g => config.groups[g].name));
+    assert.deepEqual(['PLAY', 'SHPE', 'rEUb', 'COrE'], [1, 2, 3, 4].map(g => config.groups[g].name));
     assert.deepEqual(config.groups[3].fader9, { channel: 16, cc: 28, min: 0, max: 127 });
     assert.deepEqual(unnamed, []);
 });
