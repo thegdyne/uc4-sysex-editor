@@ -34,8 +34,8 @@ const USAGE = `uc4ctl: Faderfox UC4 dump tool
                                                    check, show the diff against dumps/current.syx; with --yes, send via amidi
   uc4ctl receive [-o dumps/current.syx] [--port P] [--host H | --local] [--timeout S]
                                                    wait for one full dump (start it on the UC4), check, save, keep a dated copy
-  uc4ctl from-map [map.json] --setup N --channel N [--include-tuning] [--names a,b] [-o file] [--dry-run]
-                                                   generate setups/NN-<plugin>.json from a plugin MIDI map
+  uc4ctl from-map [map.json] --setup N --channel N [--include-tuning] [--names a,b] [--layout file]
+                       [-o file] [--dry-run]       generate setups/NN-<plugin>.json from a plugin MIDI map
                                                    (default map: ../time-looper/midi/midi-map.json)
 
   Host and port defaults: uc4ctl.json. The port is found by name (portName), never by number.`;
@@ -313,15 +313,21 @@ function slug(s) {
 }
 
 function cmdFromMap(argv) {
-    const { opts, pos } = parseArgs(argv, { '--setup': 'value', '--channel': 'value', '--include-tuning': 'flag', '--names': 'value', '-o': 'value', '--dry-run': 'flag' });
+    const { opts, pos } = parseArgs(argv, { '--setup': 'value', '--channel': 'value', '--include-tuning': 'flag', '--names': 'value', '--layout': 'value', '-o': 'value', '--dry-run': 'flag' });
     if (pos.length > 1) throw new UsageError('usage: uc4ctl from-map [map.json] --setup N --channel N [--include-tuning] [--names a,b] [-o file] [--dry-run]');
     if (opts['--setup'] === undefined || opts['--channel'] === undefined) throw new UsageError('--setup and --channel are required');
     const mapFile = pos[0] ? path.resolve(pos[0]) : DEFAULT_MAP;
     let map;
     try { map = JSON.parse(fs.readFileSync(mapFile, 'utf8')); } catch (e) { throw new UsageError(`${rel(mapFile)}: ${e.code === 'ENOENT' ? 'file not found' : e.message}`); }
+    let layout = null;
+    const layoutFile = opts['--layout'] ? path.resolve(opts['--layout']) : null;
+    if (layoutFile) {
+        try { layout = JSON.parse(fs.readFileSync(layoutFile, 'utf8')); } catch (e) { throw new UsageError(`${rel(layoutFile)}: ${e.code === 'ENOENT' ? 'file not found' : e.message}`); }
+    }
     let res;
     try {
         res = FROMMAP.fromMap(map, {
+            layout, layoutFile: layoutFile ? rel(layoutFile) : undefined,
             setup: Number(opts['--setup']), channel: Number(opts['--channel']),
             includeTuning: !!opts['--include-tuning'], file: rel(mapFile),
             names: opts['--names'] ? opts['--names'].split(',') : null
@@ -334,6 +340,7 @@ function cmdFromMap(argv) {
     const outFile = opts['-o'] ? path.resolve(opts['-o']) : path.join(SETUPS_DIR, `${String(s).padStart(2, '0')}-${slug(map.plugin)}.json`);
     console.log(`${map.plugin || 'map'} -> setup ${s}, channel ${Number(opts['--channel'])}, ${res.groupCount} group${res.groupCount === 1 ? '' : 's'}${res.spilled ? ' (spilled past group 1)' : ''}\n`);
     console.log(FROMMAP.formatTable(res.rows));
+    if (res.unnamed.length) console.log(`\ngroup name unchanged from the base dump: ${res.unnamed.map(g => 'G' + g).join(', ')}`);
     if (res.skipped.length) console.log(`\nskipped ${res.skipped.length} tuning parameter${res.skipped.length === 1 ? '' : 's'} (--include-tuning to add): ${res.skipped.map(p => p.name).join(', ')}`);
     if (opts['--dry-run']) { console.log('\ndry run: nothing written'); return 0; }
     fs.mkdirSync(path.dirname(outFile), { recursive: true });

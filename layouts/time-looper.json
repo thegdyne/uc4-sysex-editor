@@ -1,0 +1,55 @@
+{
+  "map": "time-looper/midi/midi-map.json",
+  "groups": {
+    "1": {
+      "name": "LooP",
+      "encoders": {
+        "1": "proto_wet_time",
+        "2": "proto_mix",
+        "3": "proto_loop_length",
+        "4": "proto_wet_modify",
+        "5": "proto_clock",
+        "6": "proto_loop_modify",
+        "7": "proto_loop_fade",
+        "8": "proto_tone"
+      },
+      "push": {
+        "1": "proto_loop_on",
+        "2": "proto_loop_overdub",
+        "3": "proto_wet_freeze",
+        "4": "proto_wet_on",
+        "5": "proto_loop_no_dub",
+        "6": "proto_wet_mode",
+        "7": "proto_loop_mode",
+        "8": "proto_routing"
+      }
+    },
+    "2": {
+      "name": "SEt",
+      "encoders": {
+        "1": "proto_ramp_speed",
+        "2": "proto_ramp_shape",
+        "3": "proto_stereo_width",
+        "4": "proto_level_balance",
+        "5": "proto_direct_loop",
+        "6": "input_trim",
+        "7": "output_gain"
+      },
+      "push": {
+        "1": "proto_spread_solo",
+        "2": "proto_spread",
+        "3": "proto_loop_half",
+        "4": "proto_smooth",
+        "5": "proto_trails",
+        "6": "proto_dry_kill",
+        "7": "proto_ramp_clock",
+        "8": "proto_ramp_mix"
+      }
+    },
+    "3": {
+      "push": {
+        "1": "proto_ramp_sweep_top"
+      }
+    }
+  }
+}

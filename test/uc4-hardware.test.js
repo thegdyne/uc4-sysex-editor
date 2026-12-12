@@ -146,3 +146,37 @@ test('sysexCollector handles messages split across chunks', () => {
     feed('\n');
     assert.deepEqual(got, [[0xF0, 0x01, 0x02, 0xF7], [0xF0, 0x03, 0xF7]]);
 });
+
+// ---------- from-map --layout ----------
+
+const LAYOUT = JSON.parse(fs.readFileSync(path.join(ROOT, 'layouts', 'time-looper.json'), 'utf8'));
+const withLayout = (layout) => FROMMAP.fromMap(MAP, { setup: 17, channel: 16, layout, layoutFile: 'l.json', file: 'm.json' });
+
+test('from-map --layout: places ids where the layout says; CCs and modes come from the map', () => {
+    const { config, rows, unnamed } = withLayout(LAYOUT);
+    const byId = Object.fromEntries(rows.map(r => [r.id, r]));
+    assert.equal(byId.proto_loop_overdub.control, 'push 2');
+    assert.equal(byId.proto_loop_overdub.group, 1);
+    assert.equal(byId.proto_loop_overdub.mode, 'Momentary');
+    assert.equal(byId.proto_wet_mode.mode, 'Momentary (steps)');
+    assert.equal(byId.proto_ramp_sweep_top.group, 3);
+    for (const p of MAP.parameters.filter(q => !q.tuning)) assert.equal(byId[p.id].cc, p.cc, p.id);
+    assert.equal(config.groups[1].name, 'LooP');
+    assert.equal(config.groups[2].name, 'SEt');
+    assert.equal(config.groups[2].encoders[8], undefined);
+    assert.deepEqual(unnamed, [3]);
+});
+
+test('from-map --layout: fails on unknown id, missing id, duplicate, wrong control, tuning', () => {
+    const bad = (mutate, expect) => {
+        const l = JSON.parse(JSON.stringify(LAYOUT));
+        mutate(l.groups);
+        assert.throws(() => withLayout(l), (e) => e.errors.some(x => x.includes(expect)), expect);
+    };
+    bad(g => { g[1].encoders[1] = 'proto_nope'; }, 'group 1 enc 1: "proto_nope" is not a parameter id in m.json');
+    bad(g => { delete g[3]; }, '"proto_ramp_sweep_top" (Sweep Top) from m.json is not placed');
+    bad(g => { g[2].encoders[8] = 'proto_mix'; }, '"proto_mix" is already placed at group 1 enc 2');
+    bad(g => { g[2].encoders[8] = g[1].push[6]; delete g[1].push[6]; }, 'belongs on a push button');
+    bad(g => { g[3].push[2] = 'proto_tune_rv_size'; }, 'is a tuning parameter');
+    bad(g => { g[1].knobs = {}; }, 'unknown key "knobs"');
+});
