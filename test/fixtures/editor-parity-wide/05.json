@@ -1,0 +1,10 @@
+{
+  "setup": 5,
+  "groups": {
+    "3": {
+      "encoders": {
+        "6": { "channel": 1, "type": "CCr1", "cc": 0, "min": 3, "max": 100, "acc": "Acc0", "display": "bPoL" }
+      }
+    }
+  }
+}

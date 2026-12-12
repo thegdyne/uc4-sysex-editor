@@ -1,0 +1,1 @@
+{ "setup": 18, "groups": { "7": { "fader9": { "channel": 16, "cc": 11, "min": 10, "max": 120, "mode": "Snap" } } } }

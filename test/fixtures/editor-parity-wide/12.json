@@ -1,0 +1,10 @@
+{
+  "setup": 12,
+  "groups": {
+    "4": {
+      "faders": {
+        "3": { "channel": 3, "type": "Pbnd", "cc": 1, "min": 127, "max": 0, "mode": "Snap", "display": "bPoL" }
+      }
+    }
+  }
+}

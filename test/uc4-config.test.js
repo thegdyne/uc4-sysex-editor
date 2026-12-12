@@ -50,6 +50,17 @@ test('6. editor parity: uc4ctl build matches the browser editor export of the sa
     assert.deepEqual(Buffer.from(buf), Buffer.from(editor));
 });
 
+test('6. editor parity (wide): 8 setups, every addressing scheme, zero and inverted values', () => {
+    const dir = path.join(FIX, 'editor-parity-wide');
+    const list = fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort()
+        .map(f => ({ obj: JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), file: f }));
+    assert.equal(list.length, 8);
+    const buf = new Uint8Array(FACTORY);
+    CFG.applyConfigs(buf, CFG.parseConfigs(list));
+    const editor = new Uint8Array(fs.readFileSync(path.join(FIX, 'editor-export-wide.syx')));
+    assert.deepEqual(Buffer.from(buf), Buffer.from(editor));
+});
+
 test('dump round trip: every factory setup as a full config rebuilds the same bytes', () => {
     const buf = new Uint8Array(FACTORY);
     const list = [];

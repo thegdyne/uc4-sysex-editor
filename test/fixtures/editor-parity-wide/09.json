@@ -1,0 +1,10 @@
+{
+  "setup": 9,
+  "groups": {
+    "8": {
+      "green": {
+        "8": { "channel": 9, "type": "AFtt", "cc": 0, "lower": 5, "upper": 0, "mode": "Toggle", "display": "EXt" }
+      }
+    }
+  }
+}
