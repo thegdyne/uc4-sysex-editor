@@ -288,7 +288,11 @@ async function cmdReceive(argv) {
     console.log(`listening on ${port} ${t.where} for ${timeoutSec}s: start the SysEx dump on the UC4 now`);
     let bytes;
     try {
-        bytes = await MIDI.receiveDump({ host: t.host, port, timeoutSec, onOther: (m) => console.log(`  ignored a ${m.length}-byte SysEx message`) });
+        bytes = await MIDI.receiveDump({
+            host: t.host, port, timeoutSec,
+            onOther: (m) => console.log(`  ignored a ${m.length}-byte SysEx message`),
+            onProgress: (n, inMsg) => console.log(`  ${n} bytes received (current message ${inMsg} of ${UC4.DUMP_LENGTH})`)
+        });
     } catch (e) { throw new UsageError(e.message); }
     const r = UC4.checkDump(bytes);
     if (!r.valid) {

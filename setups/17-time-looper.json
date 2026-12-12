@@ -104,14 +104,78 @@
       },
       "fader9": { "channel": 16, "cc": 28, "min": 0, "max": 127 },
       "green": {
-        "1": { "channel": 16, "type": "CC", "cc": 103, "lower": 0, "upper": 127, "mode": "Toggle" },
-        "2": { "channel": 16, "type": "CC", "cc": 106, "lower": 0, "upper": 127, "mode": "Momentary" },
-        "3": { "channel": 16, "type": "CC", "cc": 105, "lower": 0, "upper": 127, "mode": "Toggle" },
-        "4": { "channel": 16, "type": "CC", "cc": 102, "lower": 0, "upper": 127, "mode": "Toggle" },
-        "5": { "channel": 16, "type": "CC", "cc": 77, "lower": 0, "upper": 127, "mode": "Toggle" },
-        "6": { "channel": 16, "type": "CC", "cc": 33, "lower": 0, "upper": 127, "mode": "Toggle" },
-        "7": { "channel": 16, "type": "CC", "cc": 75, "lower": 0, "upper": 127, "mode": "Toggle" },
-        "8": { "channel": 16, "type": "CC", "cc": 117, "lower": 0, "upper": 127, "mode": "Momentary" }
+        "1": {
+          "channel": 16,
+          "type": "CC",
+          "cc": 103,
+          "lower": 0,
+          "upper": 127,
+          "mode": "Toggle",
+          "display": "Std"
+        },
+        "2": {
+          "channel": 16,
+          "type": "CC",
+          "cc": 106,
+          "lower": 0,
+          "upper": 127,
+          "mode": "Momentary",
+          "display": "Std"
+        },
+        "3": {
+          "channel": 16,
+          "type": "CC",
+          "cc": 105,
+          "lower": 0,
+          "upper": 127,
+          "mode": "Toggle",
+          "display": "Std"
+        },
+        "4": {
+          "channel": 16,
+          "type": "CC",
+          "cc": 102,
+          "lower": 0,
+          "upper": 127,
+          "mode": "Toggle",
+          "display": "Std"
+        },
+        "5": {
+          "channel": 16,
+          "type": "CC",
+          "cc": 77,
+          "lower": 0,
+          "upper": 127,
+          "mode": "Toggle",
+          "display": "Std"
+        },
+        "6": {
+          "channel": 16,
+          "type": "CC",
+          "cc": 33,
+          "lower": 0,
+          "upper": 127,
+          "mode": "Toggle",
+          "display": "Std"
+        },
+        "7": {
+          "channel": 16,
+          "type": "CC",
+          "cc": 75,
+          "lower": 0,
+          "upper": 127,
+          "mode": "Toggle",
+          "display": "Std"
+        },
+        "8": {
+          "channel": 16,
+          "type": "CC",
+          "cc": 117,
+          "lower": 0,
+          "upper": 127,
+          "mode": "Momentary",
+          "display": "Std"
+        }
       },
       "encoders": {
         "1": { "channel": 16, "type": "CCAb", "cc": 3 },
@@ -148,14 +212,78 @@
       },
       "fader9": { "channel": 16, "cc": 28, "min": 0, "max": 127 },
       "green": {
-        "1": { "channel": 16, "type": "CC", "cc": 103, "lower": 0, "upper": 127, "mode": "Toggle" },
-        "2": { "channel": 16, "type": "CC", "cc": 106, "lower": 0, "upper": 127, "mode": "Momentary" },
-        "3": { "channel": 16, "type": "CC", "cc": 105, "lower": 0, "upper": 127, "mode": "Toggle" },
-        "4": { "channel": 16, "type": "CC", "cc": 102, "lower": 0, "upper": 127, "mode": "Toggle" },
-        "5": { "channel": 16, "type": "CC", "cc": 73, "lower": 0, "upper": 127, "mode": "Toggle" },
-        "6": { "channel": 16, "type": "CC", "cc": 74, "lower": 0, "upper": 127, "mode": "Toggle" },
-        "7": { "channel": 16, "type": "CC", "cc": 78, "lower": 0, "upper": 127, "mode": "Toggle" },
-        "8": { "channel": 16, "type": "CC", "cc": 77, "lower": 0, "upper": 127, "mode": "Toggle" }
+        "1": {
+          "channel": 16,
+          "type": "CC",
+          "cc": 103,
+          "lower": 0,
+          "upper": 127,
+          "mode": "Toggle",
+          "display": "Std"
+        },
+        "2": {
+          "channel": 16,
+          "type": "CC",
+          "cc": 106,
+          "lower": 0,
+          "upper": 127,
+          "mode": "Momentary",
+          "display": "Std"
+        },
+        "3": {
+          "channel": 16,
+          "type": "CC",
+          "cc": 105,
+          "lower": 0,
+          "upper": 127,
+          "mode": "Toggle",
+          "display": "Std"
+        },
+        "4": {
+          "channel": 16,
+          "type": "CC",
+          "cc": 102,
+          "lower": 0,
+          "upper": 127,
+          "mode": "Toggle",
+          "display": "Std"
+        },
+        "5": {
+          "channel": 16,
+          "type": "CC",
+          "cc": 73,
+          "lower": 0,
+          "upper": 127,
+          "mode": "Toggle",
+          "display": "Std"
+        },
+        "6": {
+          "channel": 16,
+          "type": "CC",
+          "cc": 74,
+          "lower": 0,
+          "upper": 127,
+          "mode": "Toggle",
+          "display": "Std"
+        },
+        "7": {
+          "channel": 16,
+          "type": "CC",
+          "cc": 78,
+          "lower": 0,
+          "upper": 127,
+          "mode": "Toggle",
+          "display": "Std"
+        },
+        "8": {
+          "channel": 16,
+          "type": "CC",
+          "cc": 77,
+          "lower": 0,
+          "upper": 127,
+          "mode": "Toggle",
+          "display": "Std"
+        }
       },
       "encoders": {
         "1": { "channel": 16, "type": "CCAb", "cc": 3 },

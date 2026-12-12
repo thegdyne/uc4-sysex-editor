@@ -164,6 +164,8 @@ test('from-map --layout: places ids where the layout says; CCs and modes come fr
     assert.equal(at(3, 'green 2').id, 'proto_loop_overdub');
     assert.equal(at(3, 'green 2').mode, 'Momentary');
     assert.equal(at(3, 'green 8').mode, 'Momentary');
+    assert.equal(config.groups[3].green[1].display, 'Std');
+    assert.equal(config.groups[4].green[8].display, 'Std');
     assert.equal(at(1, 'push 1').mode, 'Momentary (steps)');
     assert.equal(at(3, 'fader9').id, 'proto_level_balance');
     assert.equal(at(4, 'fader 1').id, at(1, 'enc 1').id);
