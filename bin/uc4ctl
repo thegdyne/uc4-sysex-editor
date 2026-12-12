@@ -14,7 +14,8 @@ const ROOT = path.resolve(__dirname, '..');
 const FACTORY = path.join(ROOT, 'factory_default.syx');
 const CURRENT = path.join(ROOT, 'dumps', 'current.syx');
 const SETUPS_DIR = path.join(ROOT, 'setups');
-const DEFAULT_OUT = path.join(ROOT, 'out', 'uc4.syx');
+const OUT_DIR = process.env.UC4CTL_OUT_DIR ? path.resolve(process.env.UC4CTL_OUT_DIR) : path.join(ROOT, 'out');
+const DEFAULT_OUT = path.join(OUT_DIR, 'uc4.syx');
 const SETTINGS_FILE = path.join(ROOT, 'uc4ctl.json');
 const DEFAULT_MAP = path.join(ROOT, '..', 'time-looper', 'midi', 'midi-map.json');
 

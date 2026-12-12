@@ -16,8 +16,10 @@ const MAP = JSON.parse(fs.readFileSync(path.join(FIX, 'time-looper-midi-map.json
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'uc4ctl-'));
 
 const PORTS = 'IO  hw:0,0,0  M6 MIDI 1\nIO  hw:2,0,0  Faderfox UC4 MIDI 1\n';
+// Never let tests touch the repo's out/ (send keeps out/last-sent.syx there).
+const TEST_OUT = fs.mkdtempSync(path.join(os.tmpdir(), 'uc4ctl-out-'));
 function fakeEnv(extra = {}) {
-    return { ...process.env, UC4CTL_AMIDI: `${process.execPath} ${path.join(ROOT, 'scripts', 'fake-amidi.js')}`, FAKE_AMIDI_PORTS: PORTS, ...extra };
+    return { ...process.env, UC4CTL_OUT_DIR: TEST_OUT, UC4CTL_AMIDI: `${process.execPath} ${path.join(ROOT, 'scripts', 'fake-amidi.js')}`, FAKE_AMIDI_PORTS: PORTS, ...extra };
 }
 const run = (args, env) => spawnSync(process.execPath, [UC4CTL, ...args], { encoding: 'utf8', cwd: ROOT, env });
 
@@ -113,9 +115,13 @@ test('send: without --yes shows the diff and sends nothing; with --yes sends the
     assert.match(r.stdout, /not sent/);
     assert.equal(fs.existsSync(sent), false);
 
+    const before = fs.existsSync(path.join(ROOT, 'out', 'last-sent.syx')) ? fs.readFileSync(path.join(ROOT, 'out', 'last-sent.syx')) : null;
     r = run(['send', file, '--local', '--yes'], fakeEnv({ FAKE_AMIDI_SENT: sent }));
     assert.equal(r.status, 0, r.stderr);
     assert.deepEqual(fs.readFileSync(sent), fs.readFileSync(file));
+    assert.deepEqual(fs.readFileSync(path.join(TEST_OUT, 'last-sent.syx')), fs.readFileSync(file));
+    const after = fs.existsSync(path.join(ROOT, 'out', 'last-sent.syx')) ? fs.readFileSync(path.join(ROOT, 'out', 'last-sent.syx')) : null;
+    assert.deepEqual(after, before, 'test wrote into the repo out/');
 
     const broken = path.join(dir, 'broken.syx');
     const b = fs.readFileSync(file); b[200] ^= 1; fs.writeFileSync(broken, b);
@@ -150,43 +156,54 @@ test('sysexCollector handles messages split across chunks', () => {
 // ---------- from-map --layout ----------
 
 const LAYOUT = JSON.parse(fs.readFileSync(path.join(ROOT, 'layouts', 'time-looper.json'), 'utf8'));
-const withLayout = (layout) => FROMMAP.fromMap(MAP, { setup: 17, channel: 16, layout, layoutFile: 'l.json', file: 'm.json' });
+const withLayout = (layout, more = {}) => FROMMAP.fromMap(MAP, { setup: 17, channel: 16, layout, layoutFile: 'l.json', file: 'm.json', includeTuning: true, ...more });
 
 test('from-map --layout: places ids where the layout says; CCs and modes come from the map', () => {
     const { config, rows, unnamed } = withLayout(LAYOUT);
-    const byId = Object.fromEntries(rows.map(r => [r.id, r]));
-    assert.equal(byId.proto_loop_overdub.control, 'push 2');
-    assert.equal(byId.proto_loop_overdub.group, 1);
-    assert.equal(byId.proto_loop_overdub.mode, 'Momentary');
-    assert.equal(byId.proto_wet_mode.mode, 'Momentary (steps)');
-    assert.equal(byId.proto_ramp_sweep_top.group, 3);
-    for (const p of MAP.parameters.filter(q => !q.tuning)) assert.equal(byId[p.id].cc, p.cc, p.id);
-    assert.equal(config.groups[1].name, 'LooP');
-    assert.equal(config.groups[2].name, 'SEt');
-    assert.equal(config.groups[2].encoders[8], undefined);
+    const at = (g, ctl) => rows.find(r => r.group === g && r.control === ctl);
+    assert.equal(at(3, 'green 2').id, 'proto_loop_overdub');
+    assert.equal(at(3, 'green 2').mode, 'Momentary');
+    assert.equal(at(3, 'green 8').mode, 'Momentary');
+    assert.equal(at(1, 'push 1').mode, 'Momentary (steps)');
+    assert.equal(at(3, 'fader9').id, 'proto_level_balance');
+    assert.equal(at(4, 'fader 1').id, at(1, 'enc 1').id);
+    for (const r of rows) assert.equal(r.cc, MAP.parameters.find(p => p.id === r.id).cc, r.id);
+    assert.deepEqual(new Set(rows.map(r => r.id)), new Set(MAP.parameters.map(p => p.id)));
+    assert.deepEqual(['PLAy', 'SHPE', 'rEUb', 'CorE'], [1, 2, 3, 4].map(g => config.groups[g].name));
+    assert.deepEqual(config.groups[3].fader9, { channel: 16, cc: 28, min: 0, max: 127 });
     assert.deepEqual(unnamed, []);
-    assert.equal(config.groups[3].name, 'SEt2');
 });
 
-test('from-map --layout: fails on unknown id, missing id, duplicate, wrong control, tuning', () => {
-    const bad = (mutate, expect) => {
+test('from-map --layout: repeats allowed; fails on unknown id, missing id, wrong control, tuning', () => {
+    const bad = (mutate, expect, more) => {
         const l = JSON.parse(JSON.stringify(LAYOUT));
         mutate(l.groups);
-        assert.throws(() => withLayout(l), (e) => e.errors.some(x => x.includes(expect)), expect);
+        assert.throws(() => withLayout(l, more), (e) => e.errors.some(x => x.includes(expect)), expect);
     };
     bad(g => { g[1].encoders[1] = 'proto_nope'; }, 'group 1 enc 1: "proto_nope" is not a parameter id in m.json');
-    bad(g => { delete g[3]; }, '"proto_ramp_sweep_top" (Sweep Top) from m.json is not placed');
-    bad(g => { g[2].encoders[8] = 'proto_mix'; }, '"proto_mix" is already placed at group 1 enc 2');
-    bad(g => { g[2].encoders[8] = g[1].push[6]; delete g[1].push[6]; }, 'belongs on a push button');
-    bad(g => { g[3].push[2] = 'proto_tune_rv_size'; }, 'is a tuning parameter');
+    bad(g => { g[3].green[8] = 'proto_loop_on'; }, '"proto_tune_rv_reset" (Reset Knobs) from m.json is not placed');
+    bad(g => { g[2].encoders[8] = 'proto_wet_mode'; }, 'belongs on a push or green button');
+    bad(g => { g[3].green[1] = 'proto_mix'; }, 'belongs on an encoder, fader or Fader 9');
+    bad(g => { g[3].fader9 = 'proto_routing'; }, 'group 3 fader9: "proto_routing"');
+    bad(g => {}, 'is a tuning parameter', { includeTuning: false });
     bad(g => { g[1].knobs = {}; }, 'unknown key "knobs"');
+    const dup = JSON.parse(JSON.stringify(LAYOUT));
+    dup.groups[5] = { encoders: { 1: 'proto_mix' } };
+    assert.equal(withLayout(dup).rows.filter(r => r.id === 'proto_mix').length, 3);
+});
+
+test('group names: invalid characters fail with the nearest valid name', () => {
+    const l = JSON.parse(JSON.stringify(LAYOUT));
+    l.groups[1].name = 'MIXr';
+    assert.throws(() => withLayout(l), (e) => e.errors.some(x => x.includes('character "M"') && x.includes('nearest: "nIHr"')));
+    assert.equal(CFG.nearestGroupName('VERB'), 'UErb');
 });
 
 // ---------- from-map --clear-rest ----------
 
 test('from-map --clear-rest: setup 17 sends no map CC except from the placed controls', () => {
     const UC4 = require('../lib/uc4-sysex.js');
-    const { config, rows, cleared } = FROMMAP.fromMap(MAP, { setup: 17, channel: 16, layout: LAYOUT, layoutFile: 'l.json', clearRest: true });
+    const { config, rows, cleared } = FROMMAP.fromMap(MAP, { setup: 17, channel: 16, layout: LAYOUT, layoutFile: 'l.json', clearRest: true, includeTuning: true });
     assert.equal(cleared, 8 * 33 - rows.length);
     const hw = new Uint8Array(fs.readFileSync(path.join(FIX, 'hardware-2026-12-12.syx')));
     const buf = new Uint8Array(hw);
@@ -213,7 +230,7 @@ test('from-map --clear-rest: setup 17 sends no map CC except from the placed con
             }
         }
     }
-    assert.equal(sending, 8 * (8 + 8 + 1) + 17);
+    assert.equal(sending, 8 * (8 + 8 + 1) + rows.filter(r => /^(push|green) /.test(r.control)).length);
 
     const s16 = CFG.readSetup(hw, 16, { full: true });
     for (const grp of Object.values(s16.groups)) {
@@ -223,5 +240,5 @@ test('from-map --clear-rest: setup 17 sends no map CC except from the placed con
 });
 
 test('from-map --clear-rest: fails if the clear CC is a map CC', () => {
-    assert.throws(() => FROMMAP.fromMap(MAP, { setup: 17, channel: 16, layout: LAYOUT, clearRest: true, clearCc: 14 }), /--clear-cc 14 is used by "proto_wet_time"/);
+    assert.throws(() => FROMMAP.fromMap(MAP, { setup: 17, channel: 16, layout: LAYOUT, includeTuning: true, clearRest: true, clearCc: 14 }), /--clear-cc 14 is used by "proto_wet_time"/);
 });
