@@ -51,17 +51,21 @@ Check the Time Looper map's CCs against CC 8-23 before building setup 17, and ra
 ## Rig
 
 Normal use: UC4 on the Hapax USB host, reaching Bitwig through Hapax MIDI thru into the MOTU M6 DIN. Never send a dump that way.
-Send or receive a dump: UC4 plugged straight into the synth box USB (`ssh synth`, user synth, amidi), Bitwig stopped. Find the port by name (Faderfox UC4), never by number.
+Send or receive a dump: UC4 plugged straight into the synth box USB, Bitwig stopped (it holds the MIDI ports).
+uc4ctl runs amidi there over SSH as user `synth` (`uc4ctl.json`: host `synth@synth`), because only the seat user `synth` can open the ALSA MIDI devices.
+The port is found by name (`Faderfox UC4`), never by number. `--local` runs amidi on this machine instead.
 
 ## Workflow, every time
 
-1. `uc4ctl receive` first if anything was changed on the hardware since the last dump (phase 3; until then, ask Gareth for a dump).
+1. `uc4ctl receive` first if anything was changed on the hardware since the last dump. Gareth starts the dump from the UC4 menu.
 2. Edit `setups/*.json` only. One file per setup, named `NN-name.json`. Write every control out; no ranges or shorthand. Never edit `.syx` files or `index.html` core logic to make a layout.
-3. `node bin/uc4ctl build`, then `node bin/uc4ctl diff dumps/current.syx out/uc4.syx` (or `factory_default.syx` when there is no current dump), and show the whole diff.
-4. `uc4ctl send` only after Gareth says yes to that diff.
-5. Commit the setup JSON with a message naming the setups changed, then `git push`.
+   Plugin layouts come from the plugin's MIDI map: `uc4ctl from-map <map.json> --setup N --channel N`, never hand-copied CCs. Show the printed table before building.
+3. `node bin/uc4ctl build`, then `node bin/uc4ctl diff dumps/current.syx out/uc4.syx`, and show the whole diff.
+4. Only after Gareth says yes to that diff: `uc4ctl send out/uc4.syx --yes`. Without `--yes` it only prints the diff.
+5. `uc4ctl receive` straight after, then `uc4ctl diff out/uc4.syx dumps/current.syx` must print no differences.
+6. Commit the setup JSON (and the new dumps) with a message naming the setups changed, then `git push`.
 
-Run `node --test` after any change under `lib/`. Useful reads: `uc4ctl dump <file> --setup N`, `uc4ctl get <file> S5 G1 enc 3 [field]`, `uc4ctl check <file>`.
+Run `node --test` after any change under `lib/`. Useful reads: `uc4ctl dump <file> --setup N`, `uc4ctl get <file> S5 G1 enc 3 [field]`, `uc4ctl check <file>`, `uc4ctl ports`.
 
 ## House rules
 

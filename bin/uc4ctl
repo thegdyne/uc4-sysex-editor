@@ -7,12 +7,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 const UC4 = require('../lib/uc4-sysex.js');
 const CFG = require('../lib/uc4-config.js');
+const MIDI = require('../lib/uc4-midi.js');
+const FROMMAP = require('../lib/uc4-frommap.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const FACTORY = path.join(ROOT, 'factory_default.syx');
 const CURRENT = path.join(ROOT, 'dumps', 'current.syx');
 const SETUPS_DIR = path.join(ROOT, 'setups');
 const DEFAULT_OUT = path.join(ROOT, 'out', 'uc4.syx');
+const SETTINGS_FILE = path.join(ROOT, 'uc4ctl.json');
+const DEFAULT_MAP = path.join(ROOT, '..', 'time-looper', 'midi', 'midi-map.json');
 
 const USAGE = `uc4ctl: Faderfox UC4 dump tool
 
@@ -25,7 +29,16 @@ const USAGE = `uc4ctl: Faderfox UC4 dump tool
   uc4ctl get <file.syx> S5 G1 enc 3 [field]        read one control (enc, push, green, fader 1-8; fader9; name)
   uc4ctl check <file.syx>                          framing, length and every bank checksum
 
-  send, receive, ports: phase 3 (not implemented yet)`;
+  uc4ctl ports [--host H | --local]                list MIDI ports, mark the Faderfox UC4
+  uc4ctl send <file.syx> [--port hw:X,0,0] [--host H | --local] [--yes]
+                                                   check, show the diff against dumps/current.syx; with --yes, send via amidi
+  uc4ctl receive [-o dumps/current.syx] [--port P] [--host H | --local] [--timeout S]
+                                                   wait for one full dump (start it on the UC4), check, save, keep a dated copy
+  uc4ctl from-map [map.json] --setup N --channel N [--include-tuning] [--names a,b] [-o file] [--dry-run]
+                                                   generate setups/NN-<plugin>.json from a plugin MIDI map
+                                                   (default map: ../time-looper/midi/midi-map.json)
+
+  Host and port defaults: uc4ctl.json. The port is found by name (portName), never by number.`;
 
 class UsageError extends Error {}
 
@@ -199,16 +212,142 @@ function cmdCheck(argv) {
     return rc;
 }
 
-const COMMANDS = { dump: cmdDump, build: cmdBuild, diff: cmdDiff, get: cmdGet, check: cmdCheck };
+function settings() {
+    let s = { host: null, port: null, portName: 'Faderfox UC4' };
+    if (fs.existsSync(SETTINGS_FILE)) {
+        try { s = { ...s, ...JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8')) }; } catch (e) { throw new UsageError(`${rel(SETTINGS_FILE)}: ${e.message}`); }
+    }
+    return s;
+}
 
-function main(argv) {
+const MIDI_OPTS = { '--host': 'value', '--local': 'flag', '--port': 'value' };
+
+function target(opts) {
+    const s = settings();
+    const host = opts['--local'] ? null : (opts['--host'] ?? s.host) || null;
+    return { host, port: opts['--port'] ?? s.port, portName: s.portName, where: host ? `on ${host}` : 'locally' };
+}
+
+function cmdPorts(argv) {
+    const { opts, pos } = parseArgs(argv, MIDI_OPTS);
+    if (pos.length) throw new UsageError('usage: uc4ctl ports [--host H | --local]');
+    const t = target(opts);
+    let res;
+    try { res = MIDI.listPorts(t); } catch (e) { throw new UsageError(e.message); }
+    if (!res.ports.length) { console.log(`no MIDI ports ${t.where}${res.raw.trim() ? ': ' + res.raw.trim() : ''}`); return 1; }
+    for (const p of res.ports) console.log(`${MIDI.matchesName(p, t.portName) ? '*' : ' '} ${p.dir.padEnd(3)} ${p.port.padEnd(10)} ${p.name}`);
+    const hits = res.ports.filter(p => MIDI.matchesName(p, t.portName));
+    console.log(hits.length === 1 ? `UC4: ${hits[0].port} ${t.where}` : `${hits.length} ports match "${t.portName}" ${t.where}`);
+    return hits.length === 1 ? 0 : 1;
+}
+
+function cmdSend(argv) {
+    const { opts, pos } = parseArgs(argv, { ...MIDI_OPTS, '--yes': 'flag' });
+    if (pos.length !== 1) throw new UsageError('usage: uc4ctl send <file.syx> [--port hw:X,0,0] [--host H | --local] [--yes]');
+    const bytes = readValidDump(pos[0]);
+    const t = target(opts);
+    if (!opts['--yes']) {
+        const ref = fs.existsSync(CURRENT) ? CURRENT : FACTORY;
+        const lines = CFG.diffDumps(readDump(ref), bytes);
+        console.log(`diff ${rel(ref)} -> ${pos[0]}:`);
+        for (const l of lines) console.log('  ' + l);
+        console.log(lines.length ? `${lines.length} difference${lines.length === 1 ? '' : 's'}` : 'no differences');
+        if (ref === FACTORY) console.log('note: no dumps/current.syx, so this is against factory, not what is on the UC4 (run uc4ctl receive first)');
+        console.log(`not sent. After approval: uc4ctl send ${pos[0]} --yes`);
+        return 1;
+    }
+    let port;
+    try {
+        port = MIDI.findPort(t);
+        console.log(`sending ${pos[0]} (${bytes.length} bytes) to ${port} ${t.where}`);
+        MIDI.sendDump(bytes, { host: t.host, port });
+    } catch (e) { throw new UsageError(e.message); }
+    console.log('sent. Check with: uc4ctl receive, then uc4ctl diff ' + pos[0] + ' dumps/current.syx');
+    return 0;
+}
+
+function stamp(d = new Date()) {
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+
+async function cmdReceive(argv) {
+    const { opts, pos } = parseArgs(argv, { ...MIDI_OPTS, '-o': 'value', '--timeout': 'value' });
+    if (pos.length) throw new UsageError('usage: uc4ctl receive [-o dumps/current.syx] [--port P] [--host H | --local] [--timeout S]');
+    const outFile = opts['-o'] ? path.resolve(opts['-o']) : CURRENT;
+    const timeoutSec = opts['--timeout'] ? Number(opts['--timeout']) : 120;
+    if (!(timeoutSec > 0)) throw new UsageError('--timeout must be a number of seconds');
+    const t = target(opts);
+    let port;
+    try { port = MIDI.findPort(t); } catch (e) { throw new UsageError(e.message); }
+    console.log(`listening on ${port} ${t.where} for ${timeoutSec}s: start the SysEx dump on the UC4 now`);
+    let bytes;
+    try {
+        bytes = await MIDI.receiveDump({ host: t.host, port, timeoutSec, onOther: (m) => console.log(`  ignored a ${m.length}-byte SysEx message`) });
+    } catch (e) { throw new UsageError(e.message); }
+    const r = UC4.checkDump(bytes);
+    if (!r.valid) {
+        const bad = path.join(path.dirname(DEFAULT_OUT), `receive-rejected-${stamp()}.syx`);
+        fs.mkdirSync(path.dirname(bad), { recursive: true });
+        fs.writeFileSync(bad, bytes);
+        throw new UsageError(`received dump failed check (kept as ${rel(bad)}, not saved):\n  ${r.errors.join('\n  ')}`);
+    }
+    const previous = fs.existsSync(outFile) ? readDump(outFile) : null;
+    fs.mkdirSync(path.dirname(outFile), { recursive: true });
+    const dated = path.join(path.dirname(outFile), `uc4-${stamp()}.syx`);
+    fs.writeFileSync(dated, bytes);
+    fs.writeFileSync(outFile, bytes);
+    console.log(`saved ${rel(outFile)} and ${rel(dated)} (${bytes.length} bytes, ${r.bankCount} banks, checksums OK)`);
+    if (previous) {
+        const n = CFG.diffDumps(previous, bytes).length;
+        console.log(n ? `${n} difference${n === 1 ? '' : 's'} vs the previous ${rel(outFile)}` : `no differences vs the previous ${rel(outFile)}`);
+    }
+    return 0;
+}
+
+function slug(s) {
+    return String(s || 'map').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'map';
+}
+
+function cmdFromMap(argv) {
+    const { opts, pos } = parseArgs(argv, { '--setup': 'value', '--channel': 'value', '--include-tuning': 'flag', '--names': 'value', '-o': 'value', '--dry-run': 'flag' });
+    if (pos.length > 1) throw new UsageError('usage: uc4ctl from-map [map.json] --setup N --channel N [--include-tuning] [--names a,b] [-o file] [--dry-run]');
+    if (opts['--setup'] === undefined || opts['--channel'] === undefined) throw new UsageError('--setup and --channel are required');
+    const mapFile = pos[0] ? path.resolve(pos[0]) : DEFAULT_MAP;
+    let map;
+    try { map = JSON.parse(fs.readFileSync(mapFile, 'utf8')); } catch (e) { throw new UsageError(`${rel(mapFile)}: ${e.code === 'ENOENT' ? 'file not found' : e.message}`); }
+    let res;
+    try {
+        res = FROMMAP.fromMap(map, {
+            setup: Number(opts['--setup']), channel: Number(opts['--channel']),
+            includeTuning: !!opts['--include-tuning'], file: rel(mapFile),
+            names: opts['--names'] ? opts['--names'].split(',') : null
+        });
+    } catch (e) {
+        if (e instanceof FROMMAP.MapError) { console.error(`map error, nothing written:\n  ${e.errors.join('\n  ')}`); return 1; }
+        throw e;
+    }
+    const s = res.config.setup;
+    const outFile = opts['-o'] ? path.resolve(opts['-o']) : path.join(SETUPS_DIR, `${String(s).padStart(2, '0')}-${slug(map.plugin)}.json`);
+    console.log(`${map.plugin || 'map'} -> setup ${s}, channel ${Number(opts['--channel'])}, ${res.groupCount} group${res.groupCount === 1 ? '' : 's'}${res.spilled ? ' (spilled past group 1)' : ''}\n`);
+    console.log(FROMMAP.formatTable(res.rows));
+    if (res.skipped.length) console.log(`\nskipped ${res.skipped.length} tuning parameter${res.skipped.length === 1 ? '' : 's'} (--include-tuning to add): ${res.skipped.map(p => p.name).join(', ')}`);
+    if (opts['--dry-run']) { console.log('\ndry run: nothing written'); return 0; }
+    fs.mkdirSync(path.dirname(outFile), { recursive: true });
+    fs.writeFileSync(outFile, pretty(res.config) + '\n');
+    console.log(`\nwrote ${rel(outFile)}`);
+    return 0;
+}
+
+const COMMANDS = { dump: cmdDump, build: cmdBuild, diff: cmdDiff, get: cmdGet, check: cmdCheck, ports: cmdPorts, send: cmdSend, receive: cmdReceive, 'from-map': cmdFromMap };
+
+async function main(argv) {
     const [cmd, ...rest] = argv;
     if (!cmd || cmd === '-h' || cmd === '--help' || cmd === 'help') { console.log(USAGE); return cmd ? 0 : 2; }
-    if (['send', 'receive', 'ports'].includes(cmd)) { console.error(`uc4ctl ${cmd}: not implemented yet (phase 3)`); return 2; }
     const fn = COMMANDS[cmd];
     if (!fn) { console.error(`unknown command "${cmd}"\n\n${USAGE}`); return 2; }
     try {
-        return fn(rest);
+        return await fn(rest);
     } catch (e) {
         if (e instanceof CFG.ConfigError) { console.error(`config error, nothing written:\n  ${e.errors.join('\n  ')}`); return 1; }
         if (e instanceof UsageError) { console.error(`uc4ctl ${cmd}: ${e.message}`); return 2; }
@@ -216,4 +355,4 @@ function main(argv) {
     }
 }
 
-process.exitCode = main(process.argv.slice(2));
+main(process.argv.slice(2)).then((rc) => { process.exitCode = rc; }, (e) => { console.error(e); process.exitCode = 2; });
