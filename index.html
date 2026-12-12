@@ -2937,10 +2937,26 @@
         </div>
     </footer>
 
+    <script src="lib/uc4-sysex.js"></script>
     <script>
         // ============================================================
         // UC4 SysEx Editor - Core Logic
         // ============================================================
+        
+        // Dump format core lives in lib/uc4-sysex.js (shared with bin/uc4ctl)
+        if (!globalThis.UC4) {
+            document.body.innerHTML = '<p style="padding:2em;font-family:sans-serif">lib/uc4-sysex.js failed to load. Keep the lib/ folder next to index.html.</p>';
+            throw new Error('lib/uc4-sysex.js failed to load');
+        }
+        const {
+            SECTIONS, BANKS,
+            GLYPH_TABLE, NON_CANONICAL_GLYPHS, VALUE_TABLE, INPUT_NORMALIZE,
+            ENCODER_TYPES, FADER_TYPES, BUTTON_TYPES, BUTTON_TYPE_VALUES, ACC_MODES,
+            DISPLAY_MODES, BUTTON_DISPLAY_MODES, GREEN_DISPLAY_MODES, BUTTON_MODES, FADER_MODES,
+            normalizeInputChar, encodeGlyph, decodeGroupNameByte, stringToGroupNameValues,
+            validateSyx, decodeValue, encodeValue, buildIndex, computeActualLocation, recalcBankChecksum
+        } = UC4;
+        const UC4_EXPECTED_LENGTHS = UC4.EXPECTED_LENGTHS;
         
         // State
         let rawBuffer = null;
@@ -3162,6 +3178,7 @@
             SYSEX_WRONG_LENGTH: 'E203',
             SYSEX_INVALID_HEADER: 'E204', // Reserved - not emitted in v1.x
             SYSEX_CHECKSUM_FAILED: 'E205', // Reserved - not emitted in v1.x
+            SYSEX_NOT_SINGLE_MESSAGE: 'E206',
             
             // JSON errors (3xx)
             JSON_PARSE_FAILED: 'E301',
@@ -3409,72 +3426,7 @@ ${last ? `Last Error:
             }[c]));
         }
         
-        // ============================================================
-        // SysEx Validation
-        // ============================================================
-        
-        // Strict allow-list of valid UC4 dump lengths
-        // Add more only when verified against actual firmware dumps
-        const UC4_EXPECTED_LENGTHS = [100640];
-        
-        /**
-         * Validate SysEx data structure
-         * @param {Uint8Array} bytes - Raw SysEx bytes
-         * @returns {{ valid: boolean, code?: string, message?: string, detail?: object }}
-         * 
-         * Invariant: If valid === false, code and message MUST be present.
-         */
-        function validateSyx(bytes) {
-            // Check we have data (empty file is a size issue, not a read failure)
-            if (!bytes || bytes.length === 0) {
-                return {
-                    valid: false,
-                    code: ErrorCode.FILE_TOO_SMALL,
-                    message: 'Empty file (0 bytes)'
-                };
-            }
-            
-            // Check minimum size for sanity (fast fail on obviously invalid files)
-            if (bytes.length < 16) {
-                return {
-                    valid: false,
-                    code: ErrorCode.FILE_TOO_SMALL,
-                    message: `File too small (${bytes.length} bytes)`
-                };
-            }
-            
-            // Check SysEx framing
-            if (bytes[0] !== 0xF0) {
-                return {
-                    valid: false,
-                    code: ErrorCode.SYSEX_MISSING_START,
-                    message: 'Invalid file: missing SysEx start byte (0xF0)'
-                };
-            }
-            
-            if (bytes[bytes.length - 1] !== 0xF7) {
-                return {
-                    valid: false,
-                    code: ErrorCode.SYSEX_MISSING_END,
-                    message: 'Invalid file: missing SysEx end byte (0xF7)'
-                };
-            }
-            
-            // Strict length check against allow-list
-            if (!UC4_EXPECTED_LENGTHS.includes(bytes.length)) {
-                return {
-                    valid: false,
-                    code: ErrorCode.SYSEX_WRONG_LENGTH,
-                    message: `Unexpected SysEx length (${bytes.length} bytes). Expected ${UC4_EXPECTED_LENGTHS.join(' or ')}`,
-                    detail: { actual: bytes.length, expected: UC4_EXPECTED_LENGTHS.slice() }
-                };
-            }
-            
-            return {
-                valid: true,
-                detail: { size: bytes.length }
-            };
-        }
+        // SysEx validation: UC4.validateSyx in lib/uc4-sysex.js
         
         // ============================================================
         // Global Error Handlers
@@ -3551,170 +3503,7 @@ ${last ? `Last Error:
             }
         });
         
-        // Section IDs
-        const SECTIONS = {
-            ENCODER_CHAN_TYPE: 0x1C,
-            ENCODER_ACC_DISP: 0x1D,
-            PUSH_CHAN_TYPE: 0x1D,
-            PUSH_CC: 0x1D,
-            PUSH_LOWER: 0x1D,
-            PUSH_UPPER: 0x1E,
-            PUSH_MODE: 0x1E,
-            GREEN_CHAN_TYPE: 0x1E,
-            GREEN_CC: 0x1E,
-            GREEN_LOWER: 0x1F,
-            GREEN_UPPER: 0x1F,
-            GREEN_MODE: 0x1F,
-            FADER_CHAN_TYPE: 0x1F,
-            FADER_CC: 0x20,
-            FADER_MIN: 0x20,
-            FADER_MAX: 0x20,
-            FADER_MODE: 0x20,
-            FADER9: 0x17,
-            GROUP_NAMES: 0x14
-        };
-        
-        const BANKS = {
-            ENC_CHAN_TYPE: 0x00,
-            ENC_CC: 0x40,
-            ENC_MIN: 0x80,
-            ENC_MAX: 0xC0,
-            ENC_ACC_DISP: 0x00,
-            PUSH_CHAN_TYPE: 0x40,
-            PUSH_CC: 0x80,
-            PUSH_LOWER: 0xC0,
-            PUSH_UPPER: 0x00,
-            PUSH_MODE: 0x40,
-            GREEN_CHAN_TYPE: 0x80,
-            GREEN_CC: 0xC0,
-            GREEN_LOWER: 0x00,
-            GREEN_UPPER: 0x40,
-            GREEN_MODE: 0x80,
-            FADER_CHAN_TYPE: 0xC0,
-            FADER_CC: 0x00,
-            FADER_MIN: 0x40,
-            FADER_MAX: 0x80,
-            FADER_MODE: 0xC0,
-            FADER9: 0x00,
-            GROUP_NAMES: 0x80
-        };
-        
-        // ============================================================
-        // Group Name Character Mapping (Single Source of Truth)
-        // Per UC4_GROUP_NAME_EDITING_SPEC_v2
-        // ============================================================
-        
-        // Single source of truth - value to glyph (32-element array, indices 0-31)
-        // GLYPH_TABLE: Hardware-verified via SysEx dumps (2024-01-14)
-        // Canonical range 0-31, verified positions marked with ✓
-        // Factory Ableton: Snd1=[27,22,13,1], trAC=[28,26,10,12], GLOb=[16,20,23,11]
-        // Hardware tests: H1=17, H2/h=30, n_big=21(U), n_small=22(n), Q_9like=25(q)
-        const GLYPH_TABLE = {
-            0: '0', 1: '1', 2: '2', 3: '3', 4: '4', 5: '5', 6: '6', 7: '7', 8: '8', 9: '9',  // ✓ all
-            10: 'A', 11: 'b', 12: 'C', 13: 'd', 14: 'E', 15: 'F', 16: 'G', 17: 'H',  // ✓ A,b,C,d,G,H
-            18: 'I', 19: 'J', 20: 'L', 21: 'U', 22: 'n', 23: 'O', 24: 'P', 25: 'q',  // ✓ L,U,n,O,P,q
-            26: 'r', 27: 'S', 28: 't', 29: 'Y', 30: 'h', 31: '?'  // ✓ r,S,t,h,Y; 31 displays as Y on hardware (unknown/duplicate)
-        };
-        
-        // Non-canonical glyphs (outside 0-31 range, used in some presets)
-        const NON_CANONICAL_GLYPHS = {
-            33: '-',  // dash (verified: glyph_dash.syx)
-            34: '_',  // underscore/lowbar (verified: glyph_lowbar.syx)
-            35: '|',  // segment: top-left
-            36: '||',  // segment: two top verticals
-            37: '=',  // segment: two bottom horizontals
-            38: ' '   // space variant (verified: glyph_blank.syx, Ableton RAC_/PAn_)
-        };
-        
-        // Invariant check (run once at startup)
-        for (let i = 0; i < 32; i++) {
-            if (!(i in GLYPH_TABLE)) {
-                throw new Error(`GLYPH_TABLE missing entry for value ${i}`);
-            }
-        }
-        
-        // Derived: glyph to value (built from GLYPH_TABLE + NON_CANONICAL_GLYPHS)
-        const VALUE_TABLE = {};
-        for (const [val, glyph] of Object.entries(GLYPH_TABLE)) {
-            VALUE_TABLE[glyph] = parseInt(val);
-        }
-        // Override space to use 38 (hardware verified: UC4 displays Y for value 31, space for 38)
-        // Factory Ableton presets use 38 for trailing spaces in names like "rAC ", "PAn "
-        VALUE_TABLE[' '] = 38;
-        VALUE_TABLE['-'] = 33;
-        VALUE_TABLE['_'] = 34;
-        
-        // Input normalization: user input -> display glyph
-        const INPUT_NORMALIZE = {
-            // Lowercase that map to lowercase glyphs (7-seg limitation)
-            'B': 'b', 'b': 'b',
-            'D': 'd', 'd': 'd',
-            'N': 'n', 'n': 'n',
-            'T': 't', 't': 't',
-            'R': 'r', 'r': 'r',
-            'Q': 'q', 'q': 'q',  // q looks like 9 on 7-seg
-            // Lowercase h maps to position 30 (distinct from H at 17)
-            'h': 'h',
-            'H': 'H',
-            // Lowercase that map to uppercase glyphs
-            'a': 'A', 'A': 'A',
-            'c': 'C', 'C': 'C',
-            'e': 'E', 'E': 'E',
-            'f': 'F', 'F': 'F',
-            'g': 'G', 'G': 'G',
-            'i': 'I', 'I': 'I',
-            'j': 'J', 'J': 'J',
-            'l': 'L', 'L': 'L',
-            'o': 'O', 'O': 'O',
-            'p': 'P', 'P': 'P',
-            's': 'S', 'S': 'S',
-            'u': 'U', 'U': 'U',
-            'y': 'Y', 'Y': 'Y',
-            // Letters impossible on 7-seg, mapped to closest visual equivalent
-            'V': 'U', 'v': 'U',  // V looks like U on 7-seg
-            'W': 'U', 'w': 'U',  // W has no equivalent, U is closest
-            'M': 'n', 'm': 'n',  // M approximated as n
-            'K': 'H', 'k': 'H',  // K approximated as H
-            'X': 'H', 'x': 'H',  // X approximated as H
-            'Z': '2', 'z': '2',  // Z looks like 2 on 7-seg (classic trick)
-            // Direct mappings
-            '0': '0', '1': '1', '2': '2', '3': '3', '4': '4',
-            '5': '5', '6': '6', '7': '7', '8': '8', '9': '9',
-            '-': '-', '_': '_', ' ': ' '
-        };
-        
-        function normalizeInputChar(char) {
-            return INPUT_NORMALIZE[char] ?? null;  // null = invalid
-        }
-        
-        function encodeGlyph(glyph) {
-            return VALUE_TABLE[glyph] ?? null;  // null = not in table
-        }
-        
-        function decodeGroupNameByte(val) {
-            // UC4 glyph codes are NOT ASCII - they're indices into the 7-seg character set
-            // Base set: 0-31, Extended set: 33-38 (verified from hardware)
-            if (val >= 0 && val <= 31) {
-                return { glyph: GLYPH_TABLE[val], canonical: true };
-            } else if (val in NON_CANONICAL_GLYPHS) {
-                return { glyph: NON_CANONICAL_GLYPHS[val], canonical: false };
-            } else {
-                // Unknown glyph code - show replacement character, NOT ASCII
-                return { glyph: '\uFFFD', canonical: false };
-            }
-        }
-        
-        // Type definitions
-        const ENCODER_TYPES = ['CCr1', 'CCr2', 'CCAb', 'PrGC', 'CCAh', 'Pbnd', 'AFtt'];
-        const FADER_TYPES = ['CCAb', 'PrGC', 'Pbnd', 'AFtt'];
-        const BUTTON_TYPES = {0x00: 'OFF', 0x10: 'Note', 0x20: 'CC', 0x30: 'PrGC', 0x40: 'AFtt'};
-        const BUTTON_TYPE_VALUES = [0x00, 0x10, 0x20, 0x30, 0x40];
-        const ACC_MODES = ['Acc0', 'Acc1', 'Acc2', 'Acc3'];
-        const DISPLAY_MODES = ['OFF', 'Std', 'bPoL'];
-        const BUTTON_DISPLAY_MODES = ['OFF', 'Std'];
-        const GREEN_DISPLAY_MODES = ['OFF', 'Std', 'EXt'];
-        const BUTTON_MODES = ['Momentary', 'Toggle'];
-        const FADER_MODES = ['Jump', 'Snap'];
+        // SECTIONS, BANKS, group name charset and type tables: lib/uc4-sysex.js
         
         // ============================================================
         // Tooltip Content (per UC4_FOCUSED_TOOLTIPS_SPEC_v6)
@@ -3827,103 +3616,8 @@ ${last ? `Last Error:
         // SysEx Parsing
         // ============================================================
         
-        function decodeValue(buf, offset, idx) {
-            const pos = offset + idx * 3;
-            if (pos + 2 >= buf.length || buf[pos] !== 0x4D) return null;
-            return ((buf[pos + 1] & 0x0F) << 4) | (buf[pos + 2] & 0x0F);
-        }
-        
-        function encodeValue(buf, offset, idx, value) {
-            const pos = offset + idx * 3;
-            buf[pos] = 0x4D;
-            buf[pos + 1] = 0x20 | ((value >> 4) & 0x0F);
-            buf[pos + 2] = 0x10 | (value & 0x0F);
-        }
-        
-        function buildIndex(buf) {
-            // FIXED: Build flat index - each (secId, bank) appears once
-            // Setup addressing is computed in getValue/setValue
-            const index = {};
-            
-            for (let i = 0; i < buf.length - 10; i++) {
-                if (buf[i] === 0x49 && (i === 0 || buf[i-1] !== 0x4D) && buf[i+3] === 0x4A) {
-                    const secId = ((buf[i+1] & 0x0F) << 4) | (buf[i+2] & 0x0F);
-                    const bank = ((buf[i+4] & 0x0F) << 4) | (buf[i+5] & 0x0F);
-                    const dataOffset = i + 6;
-                    
-                    let pos = dataOffset;
-                    while (pos < buf.length && buf[pos] === 0x4D) pos += 3;
-                    const valueCount = (pos - dataOffset) / 3;
-                    const checksumOffset = pos;
-                    
-                    if (!index[secId]) index[secId] = {};
-                    index[secId][bank] = { dataOffset, valueCount, checksumOffset };
-                }
-            }
-            
-            return index;
-        }
-        
-        // Compute actual section and bank for a given setupIdx
-        // Different control types use different addressing schemes
-        function computeActualLocation(setupIdx, secId, bank, valueIdx) {
-            let actualSecId, actualBank, actualValueIdx;
-            
-            if (secId === 0x17) {
-                // Fader9: 4 setups per section, bank encodes setup within section
-                actualSecId = 0x17 + Math.floor(setupIdx / 4);
-                actualBank = (setupIdx % 4) * 0x40;
-                actualValueIdx = valueIdx;
-            } else if (secId === 0x14 && bank === 0x80) {
-                // Group Names: Complex storage pattern (empirically verified via hardware diff)
-                // Section 0x14 (banks 0x80/0xC0 only): Setups 0-3 (2 per bank)
-                // Section 0x15+ (all 4 banks): 8 setups per section (2 per bank)
-                
-                if (setupIdx < 4) {
-                    // Setups 0-3: Section 0x14, banks 0x80/0xC0
-                    actualSecId = 0x14;
-                    const bankIdx = Math.floor(setupIdx / 2);  // 0 or 1
-                    actualBank = 0x80 + bankIdx * 0x40;  // 0x80 or 0xC0
-                    const valueOffset = (setupIdx % 2) * 32;
-                    actualValueIdx = valueIdx + valueOffset;
-                } else {
-                    // Setups 4+: Section 0x15+, using all 4 banks (0x00, 0x40, 0x80, 0xC0)
-                    const localSetup = setupIdx - 4;
-                    actualSecId = 0x15 + Math.floor(localSetup / 8);
-                    const localInSection = localSetup % 8;
-                    const bankIdx = Math.floor(localInSection / 2);  // 0, 1, 2, or 3
-                    actualBank = bankIdx * 0x40;  // 0x00, 0x40, 0x80, or 0xC0
-                    const valueOffset = (localInSection % 2) * 32;
-                    actualValueIdx = valueIdx + valueOffset;
-                }
-            } else {
-                // All others (Encoder, Push, Green, Fader): stride-of-5 pattern
-                actualSecId = secId + (setupIdx * 5);
-                actualBank = bank;
-                actualValueIdx = valueIdx;
-            }
-            
-            return { actualSecId, actualBank, actualValueIdx };
-        }
-        
-        function recalcBankChecksum(buf, dataStart) {
-            let sum = 0;
-            let pos = dataStart;
-            
-            while (pos < buf.length && buf[pos] === 0x4D) {
-                sum += ((buf[pos + 1] & 0x0F) << 4) | (buf[pos + 2] & 0x0F);
-                pos += 3;
-            }
-            
-            sum = sum & 0xFFFF;
-            
-            if (pos + 5 < buf.length && buf[pos] === 0x4B && buf[pos + 3] === 0x4C) {
-                buf[pos + 1] = 0x20 | ((sum >> 12) & 0x0F);
-                buf[pos + 2] = 0x10 | ((sum >> 8) & 0x0F);
-                buf[pos + 4] = 0x20 | ((sum >> 4) & 0x0F);
-                buf[pos + 5] = 0x10 | (sum & 0x0F);
-            }
-        }
+        // decodeValue, encodeValue, buildIndex, computeActualLocation,
+        // recalcBankChecksum: lib/uc4-sysex.js
         
         // Buffer and label accessors for preview mode
         function getActiveBuffer() {
@@ -3935,27 +3629,17 @@ ${last ? `Last Error:
         }
         
         function getValue(setupIdx, secId, bank, valueIdx) {
-            if (!sectionIndex) return null;
-            
-            const loc = computeActualLocation(setupIdx, secId, bank, valueIdx);
-            
-            const sec = sectionIndex[loc.actualSecId];
-            if (!sec) return null;
-            const bnk = sec[loc.actualBank];
-            if (!bnk) return null;
-            return decodeValue(getActiveBuffer(), bnk.dataOffset, loc.actualValueIdx);
+            const loc = UC4.locate(sectionIndex, setupIdx, secId, bank, valueIdx);
+            if (!loc) return null;
+            return decodeValue(getActiveBuffer(), loc.dataOffset, loc.valueIdx);
         }
         
         function setValue(setupIdx, secId, bank, valueIdx, value) {
             if (!sectionIndex) return;
             
-            const loc = computeActualLocation(setupIdx, secId, bank, valueIdx);
-            const sec = sectionIndex[loc.actualSecId];
-            if (!sec) return;
-            const bnk = sec[loc.actualBank];
-            if (!bnk) return;
-            if (!Number.isInteger(loc.actualValueIdx) || loc.actualValueIdx < 0 || loc.actualValueIdx >= bnk.valueCount) {
-                console.error('setValue: value index out of range', { setupIdx, secId, bank, valueIdx, loc, valueCount: bnk.valueCount });
+            const loc = UC4.locate(sectionIndex, setupIdx, secId, bank, valueIdx);
+            if (!loc) {
+                console.error('setValue: location out of range', { setupIdx, secId, bank, valueIdx });
                 return;
             }
             if (!Number.isInteger(value) || value < 0 || value > 255) {
@@ -3963,8 +3647,8 @@ ${last ? `Last Error:
                 return;
             }
             
-            encodeValue(rawBuffer, bnk.dataOffset, loc.actualValueIdx, value);
-            dirtyBanks.add(`${setupIdx}-${loc.actualSecId}-${loc.actualBank}`);
+            encodeValue(rawBuffer, loc.dataOffset, loc.valueIdx, value);
+            dirtyBanks.add(`${setupIdx}-${loc.secId}-${loc.bank}`);
             if (!suppressModified) markModified();
         }
         
@@ -3972,142 +3656,17 @@ ${last ? `Last Error:
         // Control Value Helpers
         // ============================================================
         
-        function getEncoderData(setupIdx, group, enc) {
-            const idx = group * 8 + enc;
-            const chanType = getValue(setupIdx, 0x1C, 0x00, idx) || 0x20;
-            const accDisp = getValue(setupIdx, 0x1D, 0x00, idx) || 0x31;
-            
-            return {
-                channel: (chanType & 0x0F) + 1,
-                type: (chanType >> 4) & 0x0F,
-                cc: getValue(setupIdx, 0x1C, 0x40, idx) || 0,
-                min: getValue(setupIdx, 0x1C, 0x80, idx) || 0,
-                max: getValue(setupIdx, 0x1C, 0xC0, idx) || 127,
-                acc: (accDisp >> 4) & 0x0F,
-                display: accDisp & 0x0F
-            };
-        }
-        
-        function setEncoderData(setupIdx, group, enc, data) {
-            const idx = group * 8 + enc;
-            const chanType = ((data.type & 0x0F) << 4) | ((data.channel - 1) & 0x0F);
-            const accDisp = ((data.acc & 0x0F) << 4) | (data.display & 0x0F);
-            
-            setValue(setupIdx, 0x1C, 0x00, idx, chanType);
-            setValue(setupIdx, 0x1C, 0x40, idx, data.cc);
-            setValue(setupIdx, 0x1C, 0x80, idx, data.min);
-            setValue(setupIdx, 0x1C, 0xC0, idx, data.max);
-            setValue(setupIdx, 0x1D, 0x00, idx, accDisp);
-        }
-        
-        function getPushData(setupIdx, group, btn) {
-            const idx = group * 8 + btn;
-            const chanType = getValue(setupIdx, 0x1D, 0x40, idx) || 0x10;
-            const modeDisp = getValue(setupIdx, 0x1E, 0x40, idx) || 0x00;
-            
-            return {
-                channel: (chanType & 0x0F) + 1,
-                typeNibble: chanType & 0xF0,
-                cc: getValue(setupIdx, 0x1D, 0x80, idx) || 0,
-                lower: getValue(setupIdx, 0x1D, 0xC0, idx) || 0,
-                upper: getValue(setupIdx, 0x1E, 0x00, idx) || 127,
-                mode: (modeDisp & 0x10) ? 1 : 0,
-                display: modeDisp & 0x0F
-            };
-        }
-        
-        function setPushData(setupIdx, group, btn, data) {
-            const idx = group * 8 + btn;
-            const chanType = (data.typeNibble & 0xF0) | ((data.channel - 1) & 0x0F);
-            const modeDisp = (data.mode ? 0x10 : 0x00) | (data.display & 0x0F);
-            
-            setValue(setupIdx, 0x1D, 0x40, idx, chanType);
-            setValue(setupIdx, 0x1D, 0x80, idx, data.cc);
-            setValue(setupIdx, 0x1D, 0xC0, idx, data.lower);
-            setValue(setupIdx, 0x1E, 0x00, idx, data.upper);
-            setValue(setupIdx, 0x1E, 0x40, idx, modeDisp);
-        }
-        
-        function getGreenData(setupIdx, group, btn) {
-            const idx = group * 8 + btn;
-            const chanType = getValue(setupIdx, 0x1E, 0x80, idx) || 0x10;
-            const modeDisp = getValue(setupIdx, 0x1F, 0x80, idx) || 0x01;
-            
-            return {
-                channel: (chanType & 0x0F) + 1,
-                typeNibble: chanType & 0xF0,
-                cc: getValue(setupIdx, 0x1E, 0xC0, idx) || 64,
-                lower: getValue(setupIdx, 0x1F, 0x00, idx) || 0,
-                upper: getValue(setupIdx, 0x1F, 0x40, idx) || 127,
-                mode: (modeDisp & 0x10) ? 1 : 0,
-                display: modeDisp & 0x0F
-            };
-        }
-        
-        function setGreenData(setupIdx, group, btn, data) {
-            const idx = group * 8 + btn;
-            const chanType = (data.typeNibble & 0xF0) | ((data.channel - 1) & 0x0F);
-            const modeDisp = (data.mode ? 0x10 : 0x00) | (data.display & 0x0F);
-            
-            setValue(setupIdx, 0x1E, 0x80, idx, chanType);
-            setValue(setupIdx, 0x1E, 0xC0, idx, data.cc);
-            setValue(setupIdx, 0x1F, 0x00, idx, data.lower);
-            setValue(setupIdx, 0x1F, 0x40, idx, data.upper);
-            setValue(setupIdx, 0x1F, 0x80, idx, modeDisp);
-        }
-        
-        function getFaderData(setupIdx, group, fader) {
-            const idx = group * 8 + fader;
-            const chanType = getValue(setupIdx, 0x1F, 0xC0, idx) || 0x00;
-            const modeDisp = getValue(setupIdx, 0x20, 0xC0, idx) || 0x01;
-            
-            return {
-                channel: (chanType & 0x0F) + 1,
-                type: (chanType >> 4) & 0x0F,
-                cc: getValue(setupIdx, 0x20, 0x00, idx) || 32,
-                min: getValue(setupIdx, 0x20, 0x40, idx) || 0,
-                max: getValue(setupIdx, 0x20, 0x80, idx) || 127,
-                mode: (modeDisp & 0x10) ? 1 : 0,
-                display: modeDisp & 0x0F
-            };
-        }
-        
-        function setFaderData(setupIdx, group, fader, data) {
-            const idx = group * 8 + fader;
-            const chanType = ((data.type & 0x0F) << 4) | ((data.channel - 1) & 0x0F);
-            const modeDisp = (data.mode ? 0x10 : 0x00) | (data.display & 0x0F);
-            
-            setValue(setupIdx, 0x1F, 0xC0, idx, chanType);
-            setValue(setupIdx, 0x20, 0x00, idx, data.cc);
-            setValue(setupIdx, 0x20, 0x40, idx, data.min);
-            setValue(setupIdx, 0x20, 0x80, idx, data.max);
-            setValue(setupIdx, 0x20, 0xC0, idx, modeDisp);
-        }
-        
-        function getFader9Data(setupIdx, group) {
-            // Fader 9: 5 values per group in section 0x17 bank 0x00
-            const baseIdx = group * 5;
-            const modeVal = getValue(setupIdx, 0x17, 0x00, baseIdx + 4) || 1;
-            
-            return {
-                channel: (getValue(setupIdx, 0x17, 0x00, baseIdx) || 0) + 1,
-                cc: getValue(setupIdx, 0x17, 0x00, baseIdx + 1) || 112,
-                min: getValue(setupIdx, 0x17, 0x00, baseIdx + 2) || 0,
-                max: getValue(setupIdx, 0x17, 0x00, baseIdx + 3) || 127,
-                mode: (modeVal & 0x10) ? 1 : 0
-            };
-        }
-        
-        function setFader9Data(setupIdx, group, data) {
-            const baseIdx = group * 5;
-            const modeVal = data.mode ? 0x11 : 0x01;
-            
-            setValue(setupIdx, 0x17, 0x00, baseIdx, (data.channel - 1) & 0x0F);
-            setValue(setupIdx, 0x17, 0x00, baseIdx + 1, data.cc);
-            setValue(setupIdx, 0x17, 0x00, baseIdx + 2, data.min);
-            setValue(setupIdx, 0x17, 0x00, baseIdx + 3, data.max);
-            setValue(setupIdx, 0x17, 0x00, baseIdx + 4, modeVal);
-        }
+        // Field packing: UC4.read*/write* in lib/uc4-sysex.js, through getValue/setValue
+        function getEncoderData(setupIdx, group, enc) { return UC4.readEncoder(getValue, setupIdx, group, enc); }
+        function setEncoderData(setupIdx, group, enc, data) { UC4.writeEncoder(setValue, setupIdx, group, enc, data); }
+        function getPushData(setupIdx, group, btn) { return UC4.readPush(getValue, setupIdx, group, btn); }
+        function setPushData(setupIdx, group, btn, data) { UC4.writePush(setValue, setupIdx, group, btn, data); }
+        function getGreenData(setupIdx, group, btn) { return UC4.readGreen(getValue, setupIdx, group, btn); }
+        function setGreenData(setupIdx, group, btn, data) { UC4.writeGreen(setValue, setupIdx, group, btn, data); }
+        function getFaderData(setupIdx, group, fader) { return UC4.readFader(getValue, setupIdx, group, fader); }
+        function setFaderData(setupIdx, group, fader, data) { UC4.writeFader(setValue, setupIdx, group, fader, data); }
+        function getFader9Data(setupIdx, group) { return UC4.readFader9(getValue, setupIdx, group); }
+        function setFader9Data(setupIdx, group, data) { UC4.writeFader9(setValue, setupIdx, group, data); }
         
         // ============================================================
         // Group Name Functions (per UC4_GROUP_NAME_EDITING_SPEC_v2)
@@ -4115,48 +3674,12 @@ ${last ? `Last Error:
         
         // Returns raw values + decoded string + warning flag
         function getGroupNameData(setupIdx, group) {
-            // Group names are stored PER-SETUP in section 0x14 bank 0x80
-            const baseIdx = group * 4;
-            const values = [];
-            const chars = [];
-            let hasNonCanonical = false;
-            
-            // Debug: log computed addresses for problematic setups
+            const data = UC4.readGroupName(getValue, setupIdx, group);
             if (DEBUG && DEBUG_FLAGS.groupNames && setupIdx >= 8) {
-                const loc = computeActualLocation(setupIdx, SECTIONS.GROUP_NAMES, BANKS.GROUP_NAMES, baseIdx);
-                logDebug('groupNames', `Setup ${setupIdx + 1}, Group ${group + 1}: logical=(0x14, 0x80, ${baseIdx}) -> physical=(0x${loc.actualSecId.toString(16)}, 0x${loc.actualBank.toString(16)}, ${loc.actualValueIdx})`);
+                const loc = computeActualLocation(setupIdx, SECTIONS.GROUP_NAMES, BANKS.GROUP_NAMES, group * 4);
+                logDebug('groupNames', `Setup ${setupIdx + 1}, Group ${group + 1}: physical=(0x${loc.actualSecId.toString(16)}, 0x${loc.actualBank.toString(16)}, ${loc.actualValueIdx}) -> ${data ? `[${data.values.join(', ')}] "${data.display}"` : 'READ FAILED'}`);
             }
-            
-            for (let i = 0; i < 4; i++) {
-                const val = getValue(setupIdx, SECTIONS.GROUP_NAMES, BANKS.GROUP_NAMES, baseIdx + i);
-                
-                if (val === null) {
-                    // Read failed - return null to indicate failure
-                    if (DEBUG && DEBUG_FLAGS.groupNames && setupIdx >= 8) {
-                        logDebug('groupNames', `Setup ${setupIdx + 1}, Group ${group + 1}, char ${i}: READ FAILED (null)`);
-                    }
-                    return null;
-                }
-                
-                values.push(val);
-                
-                const decoded = decodeGroupNameByte(val);
-                chars.push(decoded.glyph);
-                if (!decoded.canonical) {
-                    hasNonCanonical = true;
-                }
-            }
-            
-            // Debug: log raw values for problematic setups
-            if (DEBUG && DEBUG_FLAGS.groupNames && setupIdx >= 8) {
-                logDebug('groupNames', `Setup ${setupIdx + 1}, Group ${group + 1}: raw bytes=[${values.join(', ')}] (0x${values.map(v => v.toString(16).padStart(2, '0')).join(', 0x')}) -> "${chars.join('')}"`);
-            }
-            
-            return {
-                values: values,           // Raw bytes [v0, v1, v2, v3]
-                display: chars.join(''),  // Decoded string for display
-                hasNonCanonical: hasNonCanonical  // True if any bytes outside 0-31 range
-            };
+            return data;
         }
         
         // Convenience wrapper for display-only contexts
@@ -4238,60 +3761,14 @@ ${last ? `Last Error:
         
         // Write 4 byte values to group name
         function setGroupName(setupIdx, group, values) {
-            // values must be array of exactly 4 byte values
-            if (!Array.isArray(values) || values.length !== 4) {
-                console.error('Group name must be exactly 4 byte values');
+            if (!UC4.writeGroupName(setValue, setupIdx, group, values)) {
+                console.error('Group name must be exactly 4 byte values 0-255', values);
                 return false;
             }
-            
-            const baseIdx = group * 4;
-            
-            for (let i = 0; i < 4; i++) {
-                const val = values[i];
-                if (typeof val !== 'number' || val < 0 || val > 255) {
-                    console.error(`Invalid byte value ${val} at position ${i}`);
-                    return false;
-                }
-                setValue(setupIdx, SECTIONS.GROUP_NAMES, BANKS.GROUP_NAMES, baseIdx + i, val);
-            }
-            
             return true;
         }
         
-        // Convert user input string to byte values
-        function stringToGroupNameValues(input) {
-            // Normalize and pad to 4 characters
-            let normalized = '';
-            for (const char of input.substring(0, 4)) {
-                // Reject any character with codepoint > 127 (includes Unicode whitespace, NBSP, etc.)
-                if (char.charCodeAt(0) > 127) {
-                    return { error: `Invalid character: ${char} (non-ASCII)` };
-                }
-                const norm = normalizeInputChar(char);
-                if (norm === null) {
-                    return { error: `Invalid character: ${char}` };
-                }
-                normalized += norm;
-            }
-            
-            // Pad with spaces
-            while (normalized.length < 4) {
-                normalized += ' ';
-            }
-            
-            // Convert to values (Rule 5: Encoding Totality)
-            const values = [];
-            for (const glyph of normalized) {
-                const val = encodeGlyph(glyph);
-                if (val === null) {
-                    // This should never happen if normalization is correct
-                    return { error: `Internal error: glyph not encodable: ${glyph}` };
-                }
-                values.push(val);
-            }
-            
-            return { values, display: normalized };
-        }
+        // stringToGroupNameValues: lib/uc4-sysex.js
         
         // Change group name with undo support (stores raw bytes)
         function changeGroupNameWithUndo(setupIdx, group, newValues) {
