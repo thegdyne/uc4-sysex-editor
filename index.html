@@ -3404,16 +3404,9 @@ ${last ? `Last Error:
         // ============================================================
         
         function escapeHtml(str) {
-            try {
-                const div = document.createElement('div');
-                div.textContent = str;
-                return div.innerHTML;
-            } catch {
-                // Fallback if DOM manipulation fails
-                return String(str).replace(/[&<>"']/g, c => ({
-                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-                }[c]));
-            }
+            return String(str ?? '').replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
         }
         
         // ============================================================
@@ -3961,6 +3954,14 @@ ${last ? `Last Error:
             if (!sec) return;
             const bnk = sec[loc.actualBank];
             if (!bnk) return;
+            if (!Number.isInteger(loc.actualValueIdx) || loc.actualValueIdx < 0 || loc.actualValueIdx >= bnk.valueCount) {
+                console.error('setValue: value index out of range', { setupIdx, secId, bank, valueIdx, loc, valueCount: bnk.valueCount });
+                return;
+            }
+            if (!Number.isInteger(value) || value < 0 || value > 255) {
+                console.error('setValue: value out of range 0-255', { setupIdx, secId, bank, valueIdx, value });
+                return;
+            }
             
             encodeValue(rawBuffer, bnk.dataOffset, loc.actualValueIdx, value);
             dirtyBanks.add(`${setupIdx}-${loc.actualSecId}-${loc.actualBank}`);
@@ -4343,12 +4344,6 @@ ${last ? `Last Error:
         }
         
         // HTML escape helper
-        function escapeHtml(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
-        }
-        
         // ============================================================
         // UI Rendering
         // ============================================================
@@ -5898,7 +5893,7 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
                         const idx = parseInt(key, 10);
                         if (!isNaN(idx) && idx >= 0 && idx < 18 && typeof value === 'string') {
                             // Sanitize label (max 12 chars, valid chars only)
-                            const sanitized = value.slice(0, 12).replace(/[^a-zA-Z0-9 \-_]/g, '');
+                            const sanitized = value.slice(0, 12).replace(/[^a-zA-Z0-9 _-]/g, '');
                             if (sanitized) {
                                 setupLabels.set(idx, sanitized);
                             }
@@ -9790,7 +9785,7 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
             const value = input.value;
             
             // Valid characters: alphanumeric, space, hyphen, underscore
-            const sanitized = value.replace(/[^a-zA-Z0-9 \-_]/g, '');
+            const sanitized = value.replace(/[^a-zA-Z0-9 _-]/g, '');
             
             if (sanitized !== value) {
                 input.value = sanitized;
@@ -10324,7 +10319,7 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
             
             // Handle label
             if (importLabel && sourceSetup.label) {
-                const sanitized = sourceSetup.label.slice(0, 12).replace(/[^a-zA-Z0-9 \-_]/g, '');
+                const sanitized = sourceSetup.label.slice(0, 12).replace(/[^a-zA-Z0-9 _-]/g, '');
                 if (sanitized) {
                     setupLabels.set(targetIdx, sanitized);
                 } else {
@@ -10417,8 +10412,8 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
         
         // Helper: refresh main editor if affected
         function refreshMainEditorIfNeeded(affectedSetups) {
+            updateGroupNames();
             if (affectedSetups.includes(currentSetup)) {
-                updateGroupNames();
                 rebuildConflictMap();
                 renderCurrentView();
             }
@@ -10460,12 +10455,6 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
         }
         
         // Escape HTML for safe insertion
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-        
         // ============================================================
         // Init
         // ============================================================
@@ -11985,7 +11974,7 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
             
             // Handle label
             if (importLabel && sourceLabel) {
-                const sanitized = sourceLabel.slice(0, 12).replace(/[^a-zA-Z0-9 \\-_]/g, '');
+                const sanitized = sourceLabel.slice(0, 12).replace(/[^a-zA-Z0-9 _-]/g, '');
                 if (sanitized) {
                     setupLabels.set(targetSlot, sanitized);
                 } else {
@@ -12117,7 +12106,7 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
                 if (configData.labels) {
                     configData.labels.forEach((label, i) => {
                         if (label && label.length > 0) {
-                            const sanitized = label.slice(0, 12).replace(/[^a-zA-Z0-9 \\-_]/g, '');
+                            const sanitized = label.slice(0, 12).replace(/[^a-zA-Z0-9 _-]/g, '');
                             if (sanitized) setupLabels.set(i, sanitized);
                         }
                     });
@@ -12275,7 +12264,7 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
                 // Handle label for this slot
                 if (importLabels && configData.labels && configData.labels[i]) {
                     const label = configData.labels[i];
-                    const sanitized = label.slice(0, 12).replace(/[^a-zA-Z0-9 \\-_]/g, '');
+                    const sanitized = label.slice(0, 12).replace(/[^a-zA-Z0-9 _-]/g, '');
                     if (sanitized) {
                         setupLabels.set(targetSlot, sanitized);
                     } else {
@@ -12347,13 +12336,6 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
                 updateUndoRedoUI();
                 renderCurrentView();
             }
-        }
-        
-        function refreshMainEditorIfNeeded(affectedSlots) {
-            if (affectedSlots.includes(currentSetup)) {
-                renderCurrentView();
-            }
-            updateGroupNames();
         }
         
         function importLibraryEntry(entryId) {
