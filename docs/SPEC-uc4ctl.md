@@ -147,17 +147,27 @@ The synth box only needs amidi (alsa-utils), not Node. Building happens wherever
 
 ## Done when
 
-- Factory round trip and full decode/encode are byte-identical in CI.
-- Claude, from one sentence, writes a setup file, builds it, shows a diff naming every changed control, and you approve it.
-- `uc4ctl send` loads it on the UC4, and the encoders send what the diff said (checked in a MIDI monitor).
-- `uc4ctl receive` straight after gives a dump with no diff against what was sent.
-- The browser editor opens the built .syx and shows the same values.
-- CI fails on a deliberately broken checksum and on an out-of-range config value.
+All met 2026-12-12.
+
+- [x] Factory round trip and full decode/encode are byte-identical in CI.
+  Tests 1 and 2 in `test/uc4-sysex.test.js`; GitHub Actions CI green on every push.
+- [x] Claude, from one sentence, writes a setup file, builds it, shows a diff naming every changed control, and you approve it.
+  `setups/16-bitwig.json` (CC 40-55) and `setups/17-time-looper.json` (from-map with `layouts/time-looper.json`), each diff approved before sending.
+- [x] `uc4ctl send` loads it on the UC4, and the encoders send what the diff said (checked in a MIDI monitor).
+  Setup 17, channel 16: enc 1 CC 14; fader 1 CC 112, 0-127; green 2 Overdub CC 106, 127 on press, 0 on release, in fader groups 3 and 4; green 5 Spread CC 73 and green 1 Loop CC 103 toggling 127/0.
+- [x] `uc4ctl receive` straight after gives a dump with no diff against what was sent.
+  `dumps/uc4-2026-12-12-174240.syx` (setups 16 and 17) and `dumps/uc4-2026-12-12-174739.syx` (Time Looper layout v2): byte-identical to `out/last-sent.syx`.
+- [x] The browser editor opens the built .syx and shows the same values.
+  Headless Chromium, `dumps/current.syx` on file://: the editor's readers match `uc4ctl dump --full` for all 4,752 controls and 144 group names (32,976 fields), and the rendered inputs for setup 17 (encoder groups 1-2, fader groups 3-4, 442 values) match too. No page errors.
+- [x] CI fails on a deliberately broken checksum and on an out-of-range config value.
+  A dump with one flipped byte in `dumps/` fails "repo: every committed dump passes check" (E205); `setups/*.json` with cc 200 fails "repo: setups/*.json build cleanly". Both shown with `node --test`, which is what CI runs.
 
 ## Open questions
 
 - Does the UC4 accept a full dump at full USB speed through amidi, or does it need a slower send? Test in phase 3 with the factory dump first.
-- Does receiving a dump change the active setup or group on the UC4?
+  Answered: yes, plain `amidi -s` works (about 32 s for 100,640 bytes). Tested with the captured dump, not factory, to keep the hand edits.
+- Does receiving a dump change the active setup or group on the UC4? Still open.
 - Can a dump be requested over MIDI, or only started from the UC4's menu? Assumed menu only.
+  Used from the menu (SndA). The UC4 holds back the last bytes of a dump until the next send, so SndA usually needs doing twice.
 - Where do the setup files live: this repo (assumed) or alongside synth-payload so a rig state is versioned together?
 - Sending from the Mac: amidi is Linux only. v1 sends via the synth box; a Mac path (e.g. sendmidi) only if needed.
