@@ -1,0 +1,219 @@
+#!/usr/bin/env node
+'use strict';
+// uc4ctl: build, inspect and compare Faderfox UC4 dumps from sparse setup configs.
+// See docs/SPEC-uc4ctl.md and CLAUDE.md.
+
+const fs = require('node:fs');
+const path = require('node:path');
+const UC4 = require('../lib/uc4-sysex.js');
+const CFG = require('../lib/uc4-config.js');
+
+const ROOT = path.resolve(__dirname, '..');
+const FACTORY = path.join(ROOT, 'factory_default.syx');
+const CURRENT = path.join(ROOT, 'dumps', 'current.syx');
+const SETUPS_DIR = path.join(ROOT, 'setups');
+const DEFAULT_OUT = path.join(ROOT, 'out', 'uc4.syx');
+
+const USAGE = `uc4ctl: Faderfox UC4 dump tool
+
+  uc4ctl dump <in.syx> [--setup N] [--full]        print as config JSON (default: only what differs from factory)
+  uc4ctl build [-o out.syx] [--base file.syx] [setups/*.json]
+                                                   apply configs to the base dump, recalc all checksums, write
+                                                   (base: dumps/current.syx if present, else factory_default.syx;
+                                                    configs: setups/*.json when none are given)
+  uc4ctl diff <a.syx> <b.syx>                      semantic diff, exit 1 if different
+  uc4ctl get <file.syx> S5 G1 enc 3 [field]        read one control (enc, push, green, fader 1-8; fader9; name)
+  uc4ctl check <file.syx>                          framing, length and every bank checksum
+
+  send, receive, ports: phase 3 (not implemented yet)`;
+
+class UsageError extends Error {}
+
+function rel(p) {
+    const r = path.relative(process.cwd(), p);
+    return r && !r.startsWith('..') ? r : p;
+}
+
+function readDump(file) {
+    let bytes;
+    try { bytes = new Uint8Array(fs.readFileSync(file)); } catch (e) { throw new UsageError(`cannot read ${file}: ${e.code || e.message}`); }
+    return bytes;
+}
+
+function readValidDump(file) {
+    const bytes = readDump(file);
+    const r = UC4.checkDump(bytes);
+    if (!r.valid) throw new UsageError(`${file} is not a valid UC4 dump:\n  ${r.errors.slice(0, 10).join('\n  ')}`);
+    return bytes;
+}
+
+// Pretty JSON: leaf objects (one control) on one line
+function pretty(value, indent = '') {
+    const inner = indent + '  ';
+    if (Array.isArray(value)) {
+        if (value.every(v => v === null || typeof v !== 'object')) return JSON.stringify(value).replace(/,/g, ', ');
+        return '[\n' + value.map(v => inner + pretty(v, inner)).join(',\n') + '\n' + indent + ']';
+    }
+    if (value && typeof value === 'object') {
+        const entries = Object.entries(value);
+        if (!entries.length) return '{}';
+        const flat = entries.every(([, v]) => v === null || typeof v !== 'object' || (Array.isArray(v) && v.every(x => typeof x !== 'object')));
+        if (flat && Object.keys(value).every(k => !/^(setup|label)$/.test(k))) {
+            const line = '{ ' + entries.map(([k, v]) => `${JSON.stringify(k)}: ${pretty(v)}`).join(', ') + ' }';
+            if (line.length + indent.length <= 110) return line;
+        }
+        return '{\n' + entries.map(([k, v]) => `${inner}${JSON.stringify(k)}: ${pretty(v, inner)}`).join(',\n') + '\n' + indent + '}';
+    }
+    return JSON.stringify(value);
+}
+
+function parseArgs(argv, spec) {
+    const opts = {};
+    const pos = [];
+    for (let i = 0; i < argv.length; i++) {
+        const a = argv[i];
+        if (a in spec) {
+            if (spec[a] === 'flag') opts[a] = true;
+            else {
+                if (i + 1 >= argv.length) throw new UsageError(`${a} needs a value`);
+                opts[a] = argv[++i];
+            }
+        } else if (a.startsWith('-') && a !== '-') {
+            throw new UsageError(`unknown option ${a}`);
+        } else pos.push(a);
+    }
+    return { opts, pos };
+}
+
+// ============================================================
+// Commands
+// ============================================================
+
+function cmdDump(argv) {
+    const { opts, pos } = parseArgs(argv, { '--setup': 'value', '--full': 'flag' });
+    if (pos.length !== 1) throw new UsageError('usage: uc4ctl dump <in.syx> [--setup N] [--full]');
+    const buf = readValidDump(pos[0]);
+    const ref = opts['--full'] ? null : readValidDump(FACTORY);
+    const full = !!opts['--full'];
+    if (opts['--setup'] !== undefined) {
+        const n = Number(opts['--setup']);
+        if (!Number.isInteger(n) || n < 1 || n > UC4.SETUPS) throw new UsageError(`--setup must be 1-${UC4.SETUPS}`);
+        console.log(pretty(CFG.readSetup(buf, n, { ref, full })));
+        return 0;
+    }
+    const out = [];
+    for (let n = 1; n <= UC4.SETUPS; n++) {
+        const s = CFG.readSetup(buf, n, { ref, full });
+        if (full || Object.keys(s.groups).length) out.push(s);
+    }
+    console.log(pretty(out));
+    return 0;
+}
+
+function cmdBuild(argv) {
+    const { opts, pos } = parseArgs(argv, { '-o': 'value', '--base': 'value' });
+    const outFile = opts['-o'] ? path.resolve(opts['-o']) : DEFAULT_OUT;
+    const baseFile = opts['--base'] ? path.resolve(opts['--base']) : (fs.existsSync(CURRENT) ? CURRENT : FACTORY);
+
+    let files = pos.map(f => path.resolve(f));
+    if (!files.length && fs.existsSync(SETUPS_DIR)) {
+        files = fs.readdirSync(SETUPS_DIR).filter(f => f.endsWith('.json')).sort().map(f => path.join(SETUPS_DIR, f));
+    }
+
+    const base = readValidDump(baseFile);
+    const list = [];
+    const errors = [];
+    for (const f of files) {
+        try {
+            list.push({ obj: JSON.parse(fs.readFileSync(f, 'utf8')), file: rel(f) });
+        } catch (e) {
+            errors.push(`${rel(f)}: ${e.code === 'ENOENT' ? 'file not found' : 'invalid JSON: ' + e.message}`);
+        }
+    }
+    if (errors.length) throw new CFG.ConfigError(errors);
+
+    const parsed = CFG.parseConfigs(list);
+    const buf = new Uint8Array(base);
+    CFG.applyConfigs(buf, parsed);
+
+    const check = UC4.checkDump(buf);
+    if (!check.valid) throw new UsageError(`built dump failed check (not written):\n  ${check.errors.join('\n  ')}`);
+
+    fs.mkdirSync(path.dirname(outFile), { recursive: true });
+    fs.writeFileSync(outFile, buf);
+
+    console.log(`base:  ${rel(baseFile)}`);
+    for (const c of parsed) console.log(`apply: ${c.file} (setup ${c.setup}${c.label ? ', ' + c.label : ''})`);
+    if (!parsed.length) console.log('apply: no setup configs');
+    const changes = CFG.diffDumps(base, buf).length;
+    console.log(`wrote: ${rel(outFile)} (${buf.length} bytes, ${check.bankCount} banks, checksums OK, ${changes} change${changes === 1 ? '' : 's'} vs base)`);
+    if (changes) console.log(`next:  uc4ctl diff ${rel(baseFile)} ${rel(outFile)}`);
+    return 0;
+}
+
+function cmdDiff(argv) {
+    const { pos } = parseArgs(argv, {});
+    if (pos.length !== 2) throw new UsageError('usage: uc4ctl diff <a.syx> <b.syx>');
+    const a = readDump(pos[0]);
+    const b = readDump(pos[1]);
+    for (const [f, d] of [[pos[0], a], [pos[1], b]]) {
+        const v = UC4.validateSyx(d);
+        if (!v.valid) throw new UsageError(`${f}: ${v.code}: ${v.message}`);
+    }
+    const lines = CFG.diffDumps(a, b);
+    for (const l of lines) console.log(l);
+    console.log(lines.length ? `${lines.length} difference${lines.length === 1 ? '' : 's'}` : 'no differences');
+    return lines.length ? 1 : 0;
+}
+
+function cmdGet(argv) {
+    const { pos } = parseArgs(argv, {});
+    if (pos.length < 4) throw new UsageError('usage: uc4ctl get <file.syx> S5 G1 enc 3 [field]');
+    const [file, sTok, gTok, label, ...rest] = pos;
+    const sm = /^S(\d+)$/i.exec(sTok), gm = /^G(\d+)$/i.exec(gTok);
+    if (!sm || Number(sm[1]) < 1 || Number(sm[1]) > UC4.SETUPS) throw new UsageError(`setup must be S1-S${UC4.SETUPS}`);
+    if (!gm || Number(gm[1]) < 1 || Number(gm[1]) > UC4.GROUPS) throw new UsageError(`group must be G1-G${UC4.GROUPS}`);
+    const single = label === 'name' || label === 'fader9';
+    const number = single ? null : Number(rest.shift());
+    const field = rest.shift();
+    const buf = readValidDump(file);
+    let v;
+    try { v = CFG.getControl(buf, Number(sm[1]), Number(gm[1]), label, number); } catch (e) { throw new UsageError(e.message); }
+    if (field !== undefined) {
+        if (label === 'name' || !(field in v)) throw new UsageError(`unknown field "${field}"${label === 'name' ? '' : ' (fields: ' + Object.keys(v).join(', ') + ')'}`);
+        v = v[field];
+    }
+    console.log(typeof v === 'object' ? pretty(v) : String(v));
+    return 0;
+}
+
+function cmdCheck(argv) {
+    const { pos } = parseArgs(argv, {});
+    if (pos.length < 1) throw new UsageError('usage: uc4ctl check <file.syx> [more.syx]');
+    let rc = 0;
+    for (const f of pos) {
+        const r = UC4.checkDump(readDump(f));
+        if (r.valid) console.log(`OK: ${f} (${UC4.DUMP_LENGTH} bytes, ${r.bankCount} banks, all checksums valid)`);
+        else { rc = 1; console.log(`FAIL: ${f}\n  ${r.errors.join('\n  ')}`); }
+    }
+    return rc;
+}
+
+const COMMANDS = { dump: cmdDump, build: cmdBuild, diff: cmdDiff, get: cmdGet, check: cmdCheck };
+
+function main(argv) {
+    const [cmd, ...rest] = argv;
+    if (!cmd || cmd === '-h' || cmd === '--help' || cmd === 'help') { console.log(USAGE); return cmd ? 0 : 2; }
+    if (['send', 'receive', 'ports'].includes(cmd)) { console.error(`uc4ctl ${cmd}: not implemented yet (phase 3)`); return 2; }
+    const fn = COMMANDS[cmd];
+    if (!fn) { console.error(`unknown command "${cmd}"\n\n${USAGE}`); return 2; }
+    try {
+        return fn(rest);
+    } catch (e) {
+        if (e instanceof CFG.ConfigError) { console.error(`config error, nothing written:\n  ${e.errors.join('\n  ')}`); return 1; }
+        if (e instanceof UsageError) { console.error(`uc4ctl ${cmd}: ${e.message}`); return 2; }
+        throw e;
+    }
+}
+
+process.exitCode = main(process.argv.slice(2));

@@ -1,0 +1,23 @@
+{
+  "setup": 5,
+  "label": "Parity",
+  "groups": {
+    "1": {
+      "name": "bItG",
+      "encoders": {
+        "3": { "cc": 30 },
+        "4": { "channel": 1, "type": "CCr1" }
+      },
+      "push": {
+        "1": { "type": "CC", "mode": "Toggle" }
+      },
+      "green": {
+        "4": { "display": "EXt" }
+      },
+      "faders": {
+        "2": { "max": 100 }
+      },
+      "fader9": { "cc": 11, "mode": "Snap" }
+    }
+  }
+}

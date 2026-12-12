@@ -9,3 +9,6 @@ Thumbs.db
 .idea/
 .vscode/
 
+
+# uc4ctl build output
+out/
