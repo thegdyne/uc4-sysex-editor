@@ -18,7 +18,7 @@
         "1": { "channel": 16, "type": "CC", "cc": 21, "lower": 0, "upper": 127, "mode": "Momentary" },
         "2": { "channel": 16, "type": "CC", "cc": 22, "lower": 0, "upper": 127, "mode": "Momentary" },
         "3": { "type": "OFF" },
-        "4": { "channel": 16, "type": "CC", "cc": 78, "lower": 0, "upper": 127, "mode": "Toggle" },
+        "4": { "channel": 16, "type": "CC", "cc": 78, "lower": 0, "upper": 127, "mode": "Momentary" },
         "5": { "channel": 16, "type": "CC", "cc": 23, "lower": 0, "upper": 127, "mode": "Momentary" },
         "6": { "type": "OFF" },
         "7": { "type": "OFF" },
@@ -63,9 +63,9 @@
         "2": { "type": "OFF" },
         "3": { "type": "OFF" },
         "4": { "channel": 16, "type": "CC", "cc": 32, "lower": 0, "upper": 127, "mode": "Momentary" },
-        "5": { "channel": 16, "type": "CC", "cc": 63, "lower": 0, "upper": 127, "mode": "Toggle" },
-        "6": { "channel": 16, "type": "CC", "cc": 87, "lower": 0, "upper": 127, "mode": "Toggle" },
-        "7": { "channel": 16, "type": "CC", "cc": 66, "lower": 0, "upper": 127, "mode": "Toggle" },
+        "5": { "channel": 16, "type": "CC", "cc": 63, "lower": 0, "upper": 127, "mode": "Momentary" },
+        "6": { "channel": 16, "type": "CC", "cc": 87, "lower": 0, "upper": 127, "mode": "Momentary" },
+        "7": { "channel": 16, "type": "CC", "cc": 66, "lower": 0, "upper": 127, "mode": "Momentary" },
         "8": { "type": "OFF" }
       },
       "faders": {
@@ -110,7 +110,7 @@
           "cc": 102,
           "lower": 0,
           "upper": 127,
-          "mode": "Toggle",
+          "mode": "Momentary",
           "display": "Std"
         },
         "2": {
@@ -119,7 +119,7 @@
           "cc": 105,
           "lower": 0,
           "upper": 127,
-          "mode": "Toggle",
+          "mode": "Momentary",
           "display": "Std"
         },
         "3": {
@@ -128,7 +128,7 @@
           "cc": 103,
           "lower": 0,
           "upper": 127,
-          "mode": "Toggle",
+          "mode": "Momentary",
           "display": "Std"
         },
         "4": {
@@ -146,7 +146,7 @@
           "cc": 77,
           "lower": 0,
           "upper": 127,
-          "mode": "Toggle",
+          "mode": "Momentary",
           "display": "Std"
         },
         "6": {
@@ -155,7 +155,7 @@
           "cc": 75,
           "lower": 0,
           "upper": 127,
-          "mode": "Toggle",
+          "mode": "Momentary",
           "display": "Std"
         },
         "7": {
@@ -164,7 +164,7 @@
           "cc": 33,
           "lower": 0,
           "upper": 127,
-          "mode": "Toggle",
+          "mode": "Momentary",
           "display": "Std"
         },
         "8": {
@@ -218,7 +218,7 @@
           "cc": 102,
           "lower": 0,
           "upper": 127,
-          "mode": "Toggle",
+          "mode": "Momentary",
           "display": "Std"
         },
         "2": {
@@ -227,7 +227,7 @@
           "cc": 105,
           "lower": 0,
           "upper": 127,
-          "mode": "Toggle",
+          "mode": "Momentary",
           "display": "Std"
         },
         "3": {
@@ -236,7 +236,7 @@
           "cc": 103,
           "lower": 0,
           "upper": 127,
-          "mode": "Toggle",
+          "mode": "Momentary",
           "display": "Std"
         },
         "4": {
@@ -254,7 +254,7 @@
           "cc": 77,
           "lower": 0,
           "upper": 127,
-          "mode": "Toggle",
+          "mode": "Momentary",
           "display": "Std"
         },
         "6": {
@@ -263,7 +263,7 @@
           "cc": 73,
           "lower": 0,
           "upper": 127,
-          "mode": "Toggle",
+          "mode": "Momentary",
           "display": "Std"
         },
         "7": {
@@ -272,7 +272,7 @@
           "cc": 74,
           "lower": 0,
           "upper": 127,
-          "mode": "Toggle",
+          "mode": "Momentary",
           "display": "Std"
         },
         "8": {
@@ -281,7 +281,7 @@
           "cc": 78,
           "lower": 0,
           "upper": 127,
-          "mode": "Toggle",
+          "mode": "Momentary",
           "display": "Std"
         }
       },
