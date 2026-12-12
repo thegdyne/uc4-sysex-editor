@@ -262,7 +262,10 @@ function cmdSend(argv) {
         console.log(`sending ${pos[0]} (${bytes.length} bytes) to ${port} ${t.where}`);
         MIDI.sendDump(bytes, { host: t.host, port });
     } catch (e) { throw new UsageError(e.message); }
-    console.log('sent. Check with: uc4ctl receive, then uc4ctl diff ' + pos[0] + ' dumps/current.syx');
+    const lastSent = path.join(path.dirname(DEFAULT_OUT), 'last-sent.syx');
+    fs.mkdirSync(path.dirname(lastSent), { recursive: true });
+    fs.writeFileSync(lastSent, bytes);
+    console.log(`sent (copy kept as ${rel(lastSent)}). Round trip: uc4ctl receive, then uc4ctl diff ${rel(lastSent)} ${rel(CURRENT)}`);
     return 0;
 }
 

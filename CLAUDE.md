@@ -62,7 +62,8 @@ The port is found by name (`Faderfox UC4`), never by number. `--local` runs amid
    Plugin layouts come from the plugin's MIDI map: `uc4ctl from-map <map.json> --setup N --channel N`, never hand-copied CCs. Show the printed table before building.
 3. `node bin/uc4ctl build`, then `node bin/uc4ctl diff dumps/current.syx out/uc4.syx`, and show the whole diff.
 4. Only after Gareth says yes to that diff: `uc4ctl send out/uc4.syx --yes`. Without `--yes` it only prints the diff.
-5. `uc4ctl receive` straight after, then `uc4ctl diff out/uc4.syx dumps/current.syx` must print no differences.
+5. `uc4ctl receive` straight after, then `uc4ctl diff out/last-sent.syx dumps/current.syx` must print no differences.
+   The UC4 takes about 32 s to receive a full dump; Gareth puts it in receive mode first, and starts SndA for a dump.
 6. Commit the setup JSON (and the new dumps) with a message naming the setups changed, then `git push`.
 
 Run `node --test` after any change under `lib/`. Useful reads: `uc4ctl dump <file> --setup N`, `uc4ctl get <file> S5 G1 enc 3 [field]`, `uc4ctl check <file>`, `uc4ctl ports`.
