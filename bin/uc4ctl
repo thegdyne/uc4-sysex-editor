@@ -267,7 +267,7 @@ function cmdSend(argv) {
     const lastSent = path.join(path.dirname(DEFAULT_OUT), 'last-sent.syx');
     fs.mkdirSync(path.dirname(lastSent), { recursive: true });
     fs.writeFileSync(lastSent, bytes);
-    console.log(`sent (copy kept as ${rel(lastSent)}). Round trip: uc4ctl receive, then uc4ctl diff ${rel(lastSent)} ${rel(CURRENT)}`);
+    console.log(`sent (copy kept as ${rel(lastSent)})`);
     return 0;
 }
 
