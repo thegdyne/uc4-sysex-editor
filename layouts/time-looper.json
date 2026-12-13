@@ -35,7 +35,8 @@
         "4": "proto_spread_solo",
         "5": "proto_ramp_clock",
         "6": "proto_ramp_mix",
-        "7": "proto_ramp_sweep_top"
+        "7": "proto_ramp_sweep_top",
+        "8": "proto_reset_all"
       }
     },
     "3": {

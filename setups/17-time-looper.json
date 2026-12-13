@@ -66,7 +66,7 @@
         "5": { "channel": 16, "type": "CC", "cc": 63, "lower": 0, "upper": 127, "mode": "Momentary" },
         "6": { "channel": 16, "type": "CC", "cc": 87, "lower": 0, "upper": 127, "mode": "Momentary" },
         "7": { "channel": 16, "type": "CC", "cc": 67, "lower": 0, "upper": 127, "mode": "Momentary" },
-        "8": { "type": "OFF" }
+        "8": { "channel": 16, "type": "CC", "cc": 118, "lower": 0, "upper": 127, "mode": "Momentary" }
       },
       "faders": {
         "1": { "channel": 16, "type": "CCAb", "cc": 3 },
