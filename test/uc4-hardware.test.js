@@ -85,7 +85,8 @@ test('cli from-map: writes the setup file and prints the table', () => {
     const r = run(['from-map', path.join(FIX, 'time-looper-midi-map.json'), '--setup', '17', '--channel', '16', '-o', out]);
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /group\s+control\s+name\s+CC\s+mode/);
-    assert.match(r.stdout, /G3\s+push 1\s+Overdub\s+106\s+Momentary/);
+    assert.match(r.stdout, /G3\s+push 2\s+Overdub\s+106\s+Momentary/);   // map order: after Reset All (CC118) and Freeze
+    assert.match(r.stdout, /push \d\s+Reset All\s+118\s+Momentary/);
     assert.match(r.stdout, /Modify \(proto_wet_modify\)/);
     const cfg = JSON.parse(fs.readFileSync(out, 'utf8'));
     assert.equal(cfg.setup, 17);
