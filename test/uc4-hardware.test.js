@@ -37,9 +37,9 @@ test('from-map: Time Looper layout follows the placement rules', () => {
         assert.equal(r.cc, p.cc, p.id);
         if (p.kind === 'continuous' || p.reaction === 'continuous') assert.match(r.control, /^enc /, p.id);
         if (p.kind === 'choice' && p.options.length === 3) assert.equal(r.mode, 'Momentary (steps)', p.id);
-        if (p.kind === 'toggle') assert.equal(r.mode, p.id === 'proto_loop_overdub' ? 'Momentary (hold)' : 'Momentary (flips)', p.id);
+        if (p.kind === 'toggle') assert.equal(r.mode, p.id === 'loop_overdub' ? 'Momentary (hold)' : 'Momentary (flips)', p.id);
     }
-    assert.equal(byId.proto_clock.control, 'enc 7');
+    assert.equal(byId.clock.control, 'enc 7');
 
     const encOrder = rows.filter(r => r.control.startsWith('enc')).map(r => r.id);
     const mapOrder = nonTuning.filter(p => FROMMAP.placement(p) === 'enc').map(p => p.id);
@@ -56,9 +56,9 @@ test('from-map: Time Looper layout follows the placement rules', () => {
 test('from-map: tuning entries only with includeTuning; other choices go on encoders', () => {
     const { rows } = FROMMAP.fromMap(MAP, { setup: 17, channel: 16, includeTuning: true });
     const byId = Object.fromEntries(rows.map(r => [r.id, r]));
-    assert.match(byId.proto_tune_reverb.control, /^enc /);
-    assert.match(byId.proto_tune_rv_type.control, /^enc /);
-    assert.equal(byId.proto_tune_rv_reset.mode, 'Momentary');
+    assert.match(byId.reverb_algo.control, /^enc /);
+    assert.match(byId.reverb_type.control, /^enc /);
+    assert.equal(byId.reverb_reset.mode, 'Momentary');
     assert.equal(rows.length, MAP.parameters.length);
 });
 
@@ -87,7 +87,7 @@ test('cli from-map: writes the setup file and prints the table', () => {
     assert.match(r.stdout, /group\s+control\s+name\s+CC\s+mode/);
     assert.match(r.stdout, /G3\s+push 2\s+Overdub\s+106\s+Momentary/);   // map order: after Reset All (CC118) and Freeze
     assert.match(r.stdout, /push \d\s+Reset All\s+118\s+Momentary/);
-    assert.match(r.stdout, /Modify \(proto_wet_modify\)/);
+    assert.match(r.stdout, /Modify \(wet_modify\)/);
     const cfg = JSON.parse(fs.readFileSync(out, 'utf8'));
     assert.equal(cfg.setup, 17);
     const b = run(['build', '--base', 'factory_default.syx', '-o', path.join(path.dirname(out), 'b.syx'), out]);
@@ -162,14 +162,14 @@ const withLayout = (layout, more = {}) => FROMMAP.fromMap(MAP, { setup: 17, chan
 test('from-map --layout: places ids where the layout says; CCs and modes come from the map', () => {
     const { config, rows, unnamed } = withLayout(LAYOUT);
     const at = (g, ctl) => rows.find(r => r.group === g && r.control === ctl);
-    assert.equal(at(3, 'green 4').id, 'proto_loop_overdub');
+    assert.equal(at(3, 'green 4').id, 'loop_overdub');
     assert.equal(at(3, 'green 4').mode, 'Momentary (hold)');
     assert.equal(at(3, 'green 2').mode, 'Momentary (flips)');
     assert.equal(at(3, 'green 8').mode, 'Momentary');
     assert.equal(config.groups[3].green[1].display, 'Std');
     assert.equal(config.groups[4].green[8].display, 'Std');
     assert.equal(at(1, 'push 1').mode, 'Momentary (steps)');
-    assert.equal(at(3, 'fader9').id, 'proto_level_balance');
+    assert.equal(at(3, 'fader9').id, 'level_balance');
     assert.equal(at(4, 'fader 1').id, at(1, 'enc 1').id);
     for (const r of rows) assert.equal(r.cc, MAP.parameters.find(p => p.id === r.id).cc, r.id);
     assert.deepEqual(new Set(rows.map(r => r.id)), new Set(MAP.parameters.map(p => p.id)));
@@ -184,16 +184,16 @@ test('from-map --layout: repeats allowed; fails on unknown id, missing id, wrong
         mutate(l.groups);
         assert.throws(() => withLayout(l, more), (e) => e.errors.some(x => x.includes(expect)), expect);
     };
-    bad(g => { g[1].encoders[1] = 'proto_nope'; }, 'group 1 enc 1: "proto_nope" is not a parameter id in m.json');
-    bad(g => { g[3].green[8] = 'proto_loop_on'; }, '"proto_tune_rv_reset" (Reset Knobs) from m.json is not placed');
-    bad(g => { g[2].encoders[8] = 'proto_wet_mode'; }, 'belongs on a push or green button');
-    bad(g => { g[3].green[1] = 'proto_mix'; }, 'belongs on an encoder, fader or Fader 9');
-    bad(g => { g[3].fader9 = 'proto_routing'; }, 'group 3 fader9: "proto_routing"');
+    bad(g => { g[1].encoders[1] = 'nope'; }, 'group 1 enc 1: "nope" is not a parameter id in m.json');
+    bad(g => { g[3].green[8] = 'loop_on'; }, '"reverb_reset" (Reset Knobs) from m.json is not placed');
+    bad(g => { g[2].encoders[8] = 'wet_mode'; }, 'belongs on a push or green button');
+    bad(g => { g[3].green[1] = 'mix'; }, 'belongs on an encoder, fader or Fader 9');
+    bad(g => { g[3].fader9 = 'routing'; }, 'group 3 fader9: "routing"');
     bad(g => {}, 'is a tuning parameter', { includeTuning: false });
     bad(g => { g[1].knobs = {}; }, 'unknown key "knobs"');
     const dup = JSON.parse(JSON.stringify(LAYOUT));
-    dup.groups[5] = { encoders: { 1: 'proto_mix' } };
-    assert.equal(withLayout(dup).rows.filter(r => r.id === 'proto_mix').length, 3);
+    dup.groups[5] = { encoders: { 1: 'mix' } };
+    assert.equal(withLayout(dup).rows.filter(r => r.id === 'mix').length, 3);
 });
 
 test('group names: invalid characters fail with the nearest valid name', () => {
@@ -244,5 +244,5 @@ test('from-map --clear-rest: setup 17 sends no map CC except from the placed con
 });
 
 test('from-map --clear-rest: fails if the clear CC is a map CC', () => {
-    assert.throws(() => FROMMAP.fromMap(MAP, { setup: 17, channel: 16, layout: LAYOUT, includeTuning: true, clearRest: true, clearCc: 14 }), /--clear-cc 14 is used by "proto_wet_time"/);
+    assert.throws(() => FROMMAP.fromMap(MAP, { setup: 17, channel: 16, layout: LAYOUT, includeTuning: true, clearRest: true, clearCc: 14 }), /--clear-cc 14 is used by "wet_time"/);
 });
