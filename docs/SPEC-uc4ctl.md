@@ -1,5 +1,7 @@
 # SPEC: uc4ctl (Claude Code-driven UC4 configuration)
 
+> send, receive, setups and dumps/current.syx moved to thegdyne/rig-ctl (`rig uc4`). Below, those parts are history.
+
 Gareth, 2026-12-05. Tier: Medium (spec only). Lives in the existing repo thegdyne/uc4-sysex-editor. The browser editor stays as it is; this adds a command-line tool and a config format that Claude Code can drive.
 
 ## What it is

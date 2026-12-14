@@ -4,6 +4,10 @@ A web-based configuration editor for the **Faderfox UC4** MIDI controller. Edit 
 
 **[→ Open Editor](index.html)** · **[→ Usage Guide](UC4_EDITOR_GUIDE.html)**
 
+> **Programming the UC4 from the command line has moved to [rig-ctl](https://github.com/thegdyne/rig-ctl)**
+> (`rig uc4 ...`), including send, receive, setups and the record of what is on the unit.
+> This repo keeps the browser editor, the dump format in `lib/`, `uc4ctl` for offline work, and the tests.
+
 ---
 
 ## Features

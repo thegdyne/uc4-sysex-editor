@@ -31,10 +31,7 @@ const USAGE = `uc4ctl: Faderfox UC4 dump tool
   uc4ctl check <file.syx>                          framing, length and every bank checksum
 
   uc4ctl ports [--host H | --local]                list MIDI ports, mark the Faderfox UC4
-  uc4ctl send <file.syx> [--port hw:X,0,0] [--host H | --local] [--yes]
-                                                   check, show the diff against dumps/current.syx; with --yes, send via amidi
-  uc4ctl receive [-o dumps/current.syx] [--port P] [--host H | --local] [--timeout S]
-                                                   wait for one full dump (start it on the UC4), check, save, keep a dated copy
+  uc4ctl send, uc4ctl receive                      moved to rig-ctl: rig uc4 send/receive
   uc4ctl from-map [map.json] --setup N --channel N [--include-tuning] [--names a,b] [--layout file]
                        [--clear-rest [--clear-cc 3]] [-o file] [--dry-run]
                                                    generate setups/NN-<plugin>.json from a plugin MIDI map
@@ -243,75 +240,10 @@ function cmdPorts(argv) {
     return hits.length === 1 ? 0 : 1;
 }
 
-function cmdSend(argv) {
-    const { opts, pos } = parseArgs(argv, { ...MIDI_OPTS, '--yes': 'flag' });
-    if (pos.length !== 1) throw new UsageError('usage: uc4ctl send <file.syx> [--port hw:X,0,0] [--host H | --local] [--yes]');
-    const bytes = readValidDump(pos[0]);
-    const t = target(opts);
-    if (!opts['--yes']) {
-        const ref = fs.existsSync(CURRENT) ? CURRENT : FACTORY;
-        const lines = CFG.diffDumps(readDump(ref), bytes);
-        console.log(`diff ${rel(ref)} -> ${pos[0]}:`);
-        for (const l of lines) console.log('  ' + l);
-        console.log(lines.length ? `${lines.length} difference${lines.length === 1 ? '' : 's'}` : 'no differences');
-        if (ref === FACTORY) console.log('note: no dumps/current.syx, so this is against factory, not what is on the UC4 (run uc4ctl receive first)');
-        console.log(`not sent. After approval: uc4ctl send ${pos[0]} --yes`);
-        return 1;
-    }
-    let port;
-    try {
-        port = MIDI.findPort(t);
-        console.log(`sending ${pos[0]} (${bytes.length} bytes) to ${port} ${t.where}`);
-        MIDI.sendDump(bytes, { host: t.host, port });
-    } catch (e) { throw new UsageError(e.message); }
-    const lastSent = path.join(path.dirname(DEFAULT_OUT), 'last-sent.syx');
-    fs.mkdirSync(path.dirname(lastSent), { recursive: true });
-    fs.writeFileSync(lastSent, bytes);
-    console.log(`sent (copy kept as ${rel(lastSent)})`);
-    return 0;
-}
-
-function stamp(d = new Date()) {
-    const p = (n) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
-}
-
-async function cmdReceive(argv) {
-    const { opts, pos } = parseArgs(argv, { ...MIDI_OPTS, '-o': 'value', '--timeout': 'value' });
-    if (pos.length) throw new UsageError('usage: uc4ctl receive [-o dumps/current.syx] [--port P] [--host H | --local] [--timeout S]');
-    const outFile = opts['-o'] ? path.resolve(opts['-o']) : CURRENT;
-    const timeoutSec = opts['--timeout'] ? Number(opts['--timeout']) : 120;
-    if (!(timeoutSec > 0)) throw new UsageError('--timeout must be a number of seconds');
-    const t = target(opts);
-    let port;
-    try { port = MIDI.findPort(t); } catch (e) { throw new UsageError(e.message); }
-    console.log(`listening on ${port} ${t.where} for ${timeoutSec}s: start the SysEx dump on the UC4 now`);
-    let bytes;
-    try {
-        bytes = await MIDI.receiveDump({
-            host: t.host, port, timeoutSec,
-            onOther: (m) => console.log(`  ignored a ${m.length}-byte SysEx message`),
-            onProgress: (n, inMsg) => console.log(`  ${n} bytes received (current message ${inMsg} of ${UC4.DUMP_LENGTH})`)
-        });
-    } catch (e) { throw new UsageError(e.message); }
-    const r = UC4.checkDump(bytes);
-    if (!r.valid) {
-        const bad = path.join(path.dirname(DEFAULT_OUT), `receive-rejected-${stamp()}.syx`);
-        fs.mkdirSync(path.dirname(bad), { recursive: true });
-        fs.writeFileSync(bad, bytes);
-        throw new UsageError(`received dump failed check (kept as ${rel(bad)}, not saved):\n  ${r.errors.join('\n  ')}`);
-    }
-    const previous = fs.existsSync(outFile) ? readDump(outFile) : null;
-    fs.mkdirSync(path.dirname(outFile), { recursive: true });
-    const dated = path.join(path.dirname(outFile), `uc4-${stamp()}.syx`);
-    fs.writeFileSync(dated, bytes);
-    fs.writeFileSync(outFile, bytes);
-    console.log(`saved ${rel(outFile)} and ${rel(dated)} (${bytes.length} bytes, ${r.bankCount} banks, checksums OK)`);
-    if (previous) {
-        const n = CFG.diffDumps(previous, bytes).length;
-        console.log(n ? `${n} difference${n === 1 ? '' : 's'} vs the previous ${rel(outFile)}` : `no differences vs the previous ${rel(outFile)}`);
-    }
-    return 0;
+// send and receive live in thegdyne/rig-ctl, which also records what is on the UC4.
+function cmdMoved() {
+    console.error('moved to rig-ctl: rig uc4 send/receive');
+    return 2;
 }
 
 function slug(s) {
@@ -357,7 +289,7 @@ function cmdFromMap(argv) {
     return 0;
 }
 
-const COMMANDS = { dump: cmdDump, build: cmdBuild, diff: cmdDiff, get: cmdGet, check: cmdCheck, ports: cmdPorts, send: cmdSend, receive: cmdReceive, 'from-map': cmdFromMap };
+const COMMANDS = { dump: cmdDump, build: cmdBuild, diff: cmdDiff, get: cmdGet, check: cmdCheck, ports: cmdPorts, send: cmdMoved, receive: cmdMoved, 'from-map': cmdFromMap };
 
 async function main(argv) {
     const [cmd, ...rest] = argv;

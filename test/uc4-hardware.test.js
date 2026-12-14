@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { spawnSync, spawn } = require('node:child_process');
+const { spawnSync } = require('node:child_process');
 const CFG = require('../lib/uc4-config.js');
 const MIDI = require('../lib/uc4-midi.js');
 const FROMMAP = require('../lib/uc4-frommap.js');
@@ -16,7 +16,7 @@ const MAP = JSON.parse(fs.readFileSync(path.join(FIX, 'time-looper-midi-map.json
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'uc4ctl-'));
 
 const PORTS = 'IO  hw:0,0,0  M6 MIDI 1\nIO  hw:2,0,0  Faderfox UC4 MIDI 1\n';
-// Never let tests touch the repo's out/ (send keeps out/last-sent.syx there).
+// Never let tests touch the repo's out/.
 const TEST_OUT = fs.mkdtempSync(path.join(os.tmpdir(), 'uc4ctl-out-'));
 function fakeEnv(extra = {}) {
     return { ...process.env, UC4CTL_OUT_DIR: TEST_OUT, UC4CTL_AMIDI: `${process.execPath} ${path.join(ROOT, 'scripts', 'fake-amidi.js')}`, FAKE_AMIDI_PORTS: PORTS, ...extra };
@@ -94,7 +94,7 @@ test('cli from-map: writes the setup file and prints the table', () => {
     assert.equal(b.status, 0, b.stderr);
 });
 
-// ---------- ports, send, receive (fake amidi) ----------
+// ---------- ports, and lib send/receive (fake amidi) ----------
 
 test('ports: finds the UC4 by name', () => {
     const r = run(['ports', '--local'], fakeEnv());
@@ -106,44 +106,37 @@ test('ports: finds the UC4 by name', () => {
     assert.equal(MIDI.parsePorts(PORTS).length, 2);
 });
 
-test('send: without --yes shows the diff and sends nothing; with --yes sends the exact bytes', () => {
+test('cli send and receive: moved to rig-ctl, nothing sent or saved', () => {
     const dir = tmp();
     const sent = path.join(dir, 'sent.syx');
+    const out = path.join(dir, 'current.syx');
     const file = path.join(FIX, 'editor-export-s5.syx');
-    let r = run(['send', file, '--local'], fakeEnv({ FAKE_AMIDI_SENT: sent }));
-    assert.equal(r.status, 1);
-    assert.match(r.stdout, /S5 G1 enc 3: cc 10 -> 30/);
-    assert.match(r.stdout, /not sent/);
+    for (const args of [['send', file, '--local', '--yes'], ['send', file], ['receive', '--local', '-o', out]]) {
+        const r = run(args, fakeEnv({ FAKE_AMIDI_SENT: sent, FAKE_AMIDI_DUMP: file }));
+        assert.equal(r.status, 2, args.join(' '));
+        assert.equal(r.stderr, 'moved to rig-ctl: rig uc4 send/receive\n');
+    }
     assert.equal(fs.existsSync(sent), false);
-
-    const before = fs.existsSync(path.join(ROOT, 'out', 'last-sent.syx')) ? fs.readFileSync(path.join(ROOT, 'out', 'last-sent.syx')) : null;
-    r = run(['send', file, '--local', '--yes'], fakeEnv({ FAKE_AMIDI_SENT: sent }));
-    assert.equal(r.status, 0, r.stderr);
-    assert.deepEqual(fs.readFileSync(sent), fs.readFileSync(file));
-    assert.deepEqual(fs.readFileSync(path.join(TEST_OUT, 'last-sent.syx')), fs.readFileSync(file));
-    const after = fs.existsSync(path.join(ROOT, 'out', 'last-sent.syx')) ? fs.readFileSync(path.join(ROOT, 'out', 'last-sent.syx')) : null;
-    assert.deepEqual(after, before, 'test wrote into the repo out/');
-
-    const broken = path.join(dir, 'broken.syx');
-    const b = fs.readFileSync(file); b[200] ^= 1; fs.writeFileSync(broken, b);
-    r = run(['send', broken, '--local', '--yes'], fakeEnv({ FAKE_AMIDI_SENT: sent + '2' }));
-    assert.equal(r.status, 2);
-    assert.equal(fs.existsSync(sent + '2'), false);
+    assert.equal(fs.existsSync(out), false);
 });
 
-test('receive: skips other SysEx, saves the dump and a dated copy, stops amidi', async () => {
-    const dir = tmp();
-    const out = path.join(dir, 'current.syx');
-    const src = path.join(FIX, 'editor-export-wide.syx');
-    const child = spawn(process.execPath, [UC4CTL, 'receive', '--local', '-o', out, '--timeout', '20'], { cwd: ROOT, env: fakeEnv({ FAKE_AMIDI_DUMP: src }) });
-    let stdout = '';
-    child.stdout.on('data', d => { stdout += d; });
-    const code = await new Promise(res => child.on('close', res));
-    assert.equal(code, 0, stdout);
-    assert.match(stdout, /ignored a 6-byte SysEx message/);
-    assert.deepEqual(fs.readFileSync(out), fs.readFileSync(src));
-    const dated = fs.readdirSync(dir).filter(f => /^uc4-\d{4}-\d\d-\d\d-\d{6}\.syx$/.test(f));
-    assert.equal(dated.length, 1);
+test('lib: sendDump sends the exact bytes; receiveDump skips other SysEx', async (t) => {
+    const sent = path.join(tmp(), 'sent.syx');
+    const file = path.join(FIX, 'editor-export-wide.syx');
+    const saved = { ...process.env };
+    t.after(() => {
+        for (const key of Object.keys(process.env)) if (!(key in saved)) delete process.env[key];
+        Object.assign(process.env, saved);
+    });
+    Object.assign(process.env, fakeEnv({ FAKE_AMIDI_SENT: sent, FAKE_AMIDI_DUMP: file }));
+
+    MIDI.sendDump(fs.readFileSync(file), { port: 'hw:2,0,0' });
+    assert.deepEqual(fs.readFileSync(sent), fs.readFileSync(file));
+
+    const other = [];
+    const bytes = await MIDI.receiveDump({ port: 'hw:2,0,0', timeoutSec: 20, onOther: (m) => other.push(m.length) });
+    assert.deepEqual(other, [6]);
+    assert.deepEqual(Buffer.from(bytes), fs.readFileSync(file));
 });
 
 test('sysexCollector handles messages split across chunks', () => {
@@ -156,7 +149,7 @@ test('sysexCollector handles messages split across chunks', () => {
 
 // ---------- from-map --layout ----------
 
-const LAYOUT = JSON.parse(fs.readFileSync(path.join(ROOT, 'layouts', 'time-looper.json'), 'utf8'));
+const LAYOUT = JSON.parse(fs.readFileSync(path.join(FIX, 'time-looper-layout.json'), 'utf8'));
 const withLayout = (layout, more = {}) => FROMMAP.fromMap(MAP, { setup: 17, channel: 16, layout, layoutFile: 'l.json', file: 'm.json', includeTuning: true, ...more });
 
 test('from-map --layout: places ids where the layout says; CCs and modes come from the map', () => {
