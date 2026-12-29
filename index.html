@@ -11116,123 +11116,26 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
             showToast(`Previewing: ${entry.name}`, 'info');
         }
         
+        // Same writers as the editor and import, but into previewBuffer
         function applyGroupsToPreviewBuffer(setupIdx, groups) {
-            // This writes directly to previewBuffer using low-level encode
+            const set = (s, secId, bank, valueIdx, value) => {
+                const loc = UC4.locate(sectionIndex, s, secId, bank, valueIdx);
+                if (loc && Number.isInteger(value) && value >= 0 && value <= 255) {
+                    encodeValue(previewBuffer, loc.dataOffset, loc.valueIdx, value);
+                }
+            };
+            const kinds = [
+                ['encoders', UC4.writeEncoder], ['pushButtons', UC4.writePush],
+                ['greenButtons', UC4.writeGreen], ['faders', UC4.writeFader]
+            ];
             for (const group of groups) {
                 const g = group.index;
-                
-                // Apply encoders
-                if (group.encoders) {
-                    for (let i = 0; i < 8; i++) {
-                        if (group.encoders[i]) {
-                            applyEncoderToPreviewBuffer(setupIdx, g, i, group.encoders[i]);
-                        }
-                    }
+                for (const [key, write] of kinds) {
+                    (group[key] || []).forEach((data, i) => { if (data) write(set, setupIdx, g, i, data); });
                 }
-                
-                // Apply push buttons
-                if (group.pushButtons) {
-                    for (let i = 0; i < 8; i++) {
-                        if (group.pushButtons[i]) {
-                            applyPushToPreviewBuffer(setupIdx, g, i, group.pushButtons[i]);
-                        }
-                    }
-                }
-                
-                // Apply green buttons
-                if (group.greenButtons) {
-                    for (let i = 0; i < 8; i++) {
-                        if (group.greenButtons[i]) {
-                            applyGreenToPreviewBuffer(setupIdx, g, i, group.greenButtons[i]);
-                        }
-                    }
-                }
-                
-                // Apply faders
-                if (group.faders) {
-                    for (let i = 0; i < 8; i++) {
-                        if (group.faders[i]) {
-                            applyFaderToPreviewBuffer(setupIdx, g, i, group.faders[i]);
-                        }
-                    }
-                }
-                
-                // Apply fader9
-                if (group.fader9) {
-                    applyFader9ToPreviewBuffer(setupIdx, g, group.fader9);
-                }
-                
-                // Apply group name
-                if (group.name) {
-                    applyGroupNameToPreviewBuffer(setupIdx, g, group.name);
-                }
-            }
-        }
-        
-        // Low-level preview buffer writers (mirror the setXXXData functions but write to previewBuffer)
-        function setPreviewValue(setupIdx, secId, bank, valueIdx, value) {
-            if (!sectionIndex) return;
-            const loc = computeActualLocation(setupIdx, secId, bank, valueIdx);
-            const sec = sectionIndex[loc.actualSecId];
-            if (!sec) return;
-            const bnk = sec[loc.actualBank];
-            if (!bnk) return;
-            encodeValue(previewBuffer, bnk.dataOffset, loc.actualValueIdx, value);
-        }
-        
-        function applyEncoderToPreviewBuffer(setupIdx, group, enc, data) {
-            const idx = group * 8 + enc;
-            const chanType = ((data.type & 0x0F) << 4) | ((data.channel - 1) & 0x0F);
-            const accDisp = ((data.acc & 0x0F) << 4) | (data.display & 0x0F);
-            setPreviewValue(setupIdx, 0x1C, 0x00, idx, chanType);
-            setPreviewValue(setupIdx, 0x1C, 0x40, idx, data.cc || data.number || 0);
-            setPreviewValue(setupIdx, 0x1C, 0x80, idx, data.min || 0);
-            setPreviewValue(setupIdx, 0x1C, 0xC0, idx, data.max !== undefined ? data.max : 127);
-            setPreviewValue(setupIdx, 0x1D, 0x00, idx, accDisp);
-        }
-        
-        function applyPushToPreviewBuffer(setupIdx, group, btn, data) {
-            const idx = group * 8 + btn;
-            const chanType = ((data.type & 0x0F) << 4) | ((data.channel - 1) & 0x0F);
-            setPreviewValue(setupIdx, 0x1E, 0x00, idx, chanType);
-            setPreviewValue(setupIdx, 0x1E, 0x40, idx, data.number || 0);
-            setPreviewValue(setupIdx, 0x1E, 0x80, idx, data.lower || 0);
-            setPreviewValue(setupIdx, 0x1E, 0xC0, idx, data.upper !== undefined ? data.upper : 127);
-        }
-        
-        function applyGreenToPreviewBuffer(setupIdx, group, btn, data) {
-            const idx = group * 8 + btn;
-            const chanType = ((data.type & 0x0F) << 4) | ((data.channel - 1) & 0x0F);
-            setPreviewValue(setupIdx, 0x1F, 0x00, idx, chanType);
-            setPreviewValue(setupIdx, 0x1F, 0x40, idx, data.number || 0);
-            setPreviewValue(setupIdx, 0x1F, 0x80, idx, data.lower || 0);
-            setPreviewValue(setupIdx, 0x1F, 0xC0, idx, data.upper !== undefined ? data.upper : 127);
-        }
-        
-        function applyFaderToPreviewBuffer(setupIdx, group, fader, data) {
-            const idx = group * 8 + fader;
-            const chanType = ((data.type & 0x0F) << 4) | ((data.channel - 1) & 0x0F);
-            setPreviewValue(setupIdx, 0x20, 0x00, idx, chanType);
-            setPreviewValue(setupIdx, 0x20, 0x40, idx, data.cc || data.number || 0);
-            setPreviewValue(setupIdx, 0x20, 0x80, idx, data.min || 0);
-            setPreviewValue(setupIdx, 0x20, 0xC0, idx, data.max !== undefined ? data.max : 127);
-        }
-        
-        function applyFader9ToPreviewBuffer(setupIdx, group, data) {
-            const chanType = ((data.type & 0x0F) << 4) | ((data.channel - 1) & 0x0F);
-            setPreviewValue(setupIdx, 0x21, 0x00, group, chanType);
-            setPreviewValue(setupIdx, 0x21, 0x40, group, data.cc || data.number || 0);
-            setPreviewValue(setupIdx, 0x21, 0x80, group, data.min || 0);
-            setPreviewValue(setupIdx, 0x21, 0xC0, group, data.max !== undefined ? data.max : 127);
-        }
-        
-        function applyGroupNameToPreviewBuffer(setupIdx, group, name) {
-            const result = stringToGroupNameValues(name);
-            if (result.error) return;
-            
-            const baseIdx = setupIdx * 8 + group;
-            for (let i = 0; i < 4; i++) {
-                setPreviewValue(0, 0x1B, i * 0x40, baseIdx, result.values[i]);
+                if (group.fader9) UC4.writeFader9(set, setupIdx, g, group.fader9);
+                const name = stringToGroupNameValues(group.name || '');
+                if (group.name && !name.error) UC4.writeGroupName(set, setupIdx, g, name.values);
             }
         }
         
