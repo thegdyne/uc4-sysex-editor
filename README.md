@@ -10,6 +10,23 @@ A web-based configuration editor for the **Faderfox UC4** MIDI controller. Edit 
 
 ---
 
+## Read from and send to the UC4
+
+In Chrome or Edge, with the UC4 plugged straight into the computer by USB:
+
+1. **Read from UC4** brings all 18 setups (or just one) into the editor and downloads a backup.
+2. Edit.
+3. **Send this setup** lists what will change, then replaces that one setup. The other 17 aren't touched.
+
+The UC4 can't be asked for its setups and never answers, so each direction needs a step on the unit. The dialogs
+show which, and the UC4's display tells you whether a send was stored. Other browsers can still use Import and
+Export SysEx with a separate SysEx app.
+
+**Tested so far:** a real UC4 with Chrome on a Mac (December 2026). If you use Windows or Linux, please
+[say how it went](https://github.com/thegdyne/uc4-sysex-editor/issues), good or bad. Read first, so you have a backup.
+
+---
+
 ## Features
 
 ### Core Editing
@@ -44,7 +61,7 @@ A web-based configuration editor for the **Faderfox UC4** MIDI controller. Edit 
 1. Open index.html in your browser
 2. Factory defaults load automatically
 3. Edit in Focused view or navigate with Overview
-4. Export SysEx → send to UC4 via MIDI
+4. Send this setup, or Export SysEx and use a SysEx app
 ```
 
 No installation required. Works entirely in the browser.
@@ -108,7 +125,7 @@ Manage entire setups with labels, copy, swap, and reset:
 ## File Formats
 
 ### SysEx (.syx)
-- **Size:** 100,640 bytes (full dump of all 18 setups)
+- **Size:** 100,640 bytes (all 18 setups) or 5,072 bytes (one setup)
 - **Use:** Transfer to/from UC4 hardware via MIDI
 
 ### JSON (Full)

@@ -38,7 +38,7 @@ test('5. validation: two files for the same setup', () => {
 });
 
 test('5. validation: every problem is reported, not just the first', () => {
-    const bad = { setup: 5, groups: { 1: { encoders: { 1: { cc: 200, channel: 0 } }, name: 'MMMM' } } };
+    const bad = { setup: 5, groups: { 1: { encoders: { 1: { cc: 200, channel: 0 } }, name: 'KKKK' } } };
     assert.throws(() => CFG.parseConfig(bad, 'x.json'), (e) => e.errors.length === 3);
 });
 

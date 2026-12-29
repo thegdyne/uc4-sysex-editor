@@ -53,10 +53,10 @@ Group names are displayed on the UC4's 7-segment display and must follow specifi
 
 ### Canonical Glyph Charset
 
-The UC4's 7-segment display renders these characters (values 0-30, plus 33, 34 and 38):
+The UC4's 7-segment display renders these characters (values 0-38):
 
 ```
-0123456789AbCdEFGHIJLUnOPqrStYh-_ 
+0123456789AbCdEFGHIJLMnOPqrStUhYZ-_'"= 
 ```
 
 Source of truth: `GLYPH_TABLE` in `lib/uc4-sysex.js` (hardware verified). This table mirrors it.
@@ -86,7 +86,7 @@ Source of truth: `GLYPH_TABLE` in `lib/uc4-sysex.js` (hardware verified). This t
 | 18 | `I` | Uppercase |
 | 19 | `J` | Uppercase |
 | 20 | `L` | Uppercase |
-| 21 | `U` | Uppercase |
+| 21 | `M` | Uppercase (drawn like a wide n) |
 | 22 | `n` | **Lowercase** (7-seg limitation) |
 | 23 | `O` | Uppercase |
 | 24 | `P` | Uppercase |
@@ -94,12 +94,15 @@ Source of truth: `GLYPH_TABLE` in `lib/uc4-sysex.js` (hardware verified). This t
 | 26 | `r` | **Lowercase** (7-seg limitation) |
 | 27 | `S` | Uppercase |
 | 28 | `t` | **Lowercase** (7-seg limitation) |
-| 29 | `Y` | Uppercase |
+| 29 | `U` | Uppercase |
 | 30 | `h` | **Lowercase** (distinct from `H` at 17) |
-| 31 | `?` | Unassigned; displays as Y on hardware. Do not use |
+| 31 | `Y` | Uppercase |
+| 32 | `Z` | Drawn like a 2 |
 | 33 | `-` | Hyphen |
 | 34 | `_` | Underscore |
-| 35-37 | | Segment patterns seen in some presets (not typeable) |
+| 35 | `'` | Top left segment |
+| 36 | `"` | Both top verticals |
+| 37 | `=` | Middle and bottom segments |
 | 38 | ` ` | Space (blank; factory Ableton names `rAC `, `PAn `) |
 
 ### Input Normalization
@@ -123,13 +126,14 @@ When creating JSON, input is normalized to canonical glyphs:
 | `i` | `I` | 7-seg shows uppercase |
 | `j` | `J` | 7-seg shows uppercase |
 | `l` | `L` | 7-seg shows uppercase |
+| `m` | `M` | Drawn like a wide n |
 | `o` | `O` | 7-seg shows uppercase |
 | `p` | `P` | 7-seg shows uppercase |
 | `s` | `S` | 7-seg shows uppercase |
 | `u` | `U` | 7-seg shows uppercase |
 | `y` | `Y` | 7-seg shows uppercase |
 
-**Invalid characters** (K, M, V, W, X, Z, punctuation other than `-_`, Unicode) are **rejected** by uc4ctl. The browser editor instead maps K and X to H, M to n, V and W to U, Z to 2.
+**Invalid characters** (K, V, W, X, punctuation other than `-_'"=`, Unicode) are **rejected** by uc4ctl. The browser editor instead maps K and X to H, V and W to U.
 
 ### Name Examples
 

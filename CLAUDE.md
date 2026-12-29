@@ -5,7 +5,9 @@ Faderfox UC4 configuration. Two front ends share one dump-format core:
 - `index.html`: browser editor (do not restructure its UI).
 - `bin/uc4ctl`: CLI for dump, build, diff, get, check, ports and from-map. Spec: `docs/SPEC-uc4ctl.md` (source of truth; if code disagrees, say so).
 - `lib/uc4-sysex.js`: dump format (addressing, encoding, checksums, field packing, charset). Loaded by both.
-- `lib/uc4-config.js`: sparse setup configs (validate, apply, read, diff).
+- `lib/uc4-config.js`: sparse setup configs (validate, apply, read, diff). Loaded by both; the editor uses the diff.
+- `lib/uc4-webmidi.js`: the editor's Web MIDI connection. No page code, tested with a fake.
+- `lib/uc4-device-ui.js`: the editor's Connect, Read and Send dialogs. Checked in Chromium by `scripts/check-device-ui.js`.
 
 ## Programming the UC4 happens in rig-ctl
 
@@ -42,7 +44,7 @@ All numbers in configs are 1-based, as on the hardware.
 | push, green | lower, upper | 0-127 |
 | push | display | OFF, Std |
 | green | display (LED) | OFF, Std (button and MIDI), EXt (MIDI only) |
-| group | name | up to 4 chars from `0-9 A b C d E F G H h I J L n O P q r S t U Y - _` and space. Case folds (a to A, B to b); other letters (K M V W X Z) are rejected |
+| group | name | up to 4 chars from `0-9 A b C d E F G H h I J L M n O P q r S t U Y Z - _ ' " =` and space. Case folds (a to A, B to b); other letters (K V W X) are rejected |
 
 Integers are accepted for enum fields too (array index, or the nibble value for button type).
 Full reference: `specs/UC4_JSON_SCHEMA.md` (its glyph table mirrors `GLYPH_TABLE` in `lib/uc4-sysex.js`; a test keeps them equal).

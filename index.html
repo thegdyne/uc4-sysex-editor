@@ -277,6 +277,20 @@
             margin-top: 1.5rem;
         }
         
+        /* UC4 dialogs (lib/uc4-device-ui.js) */
+        .btn.uc4-on { border-color: var(--accent); color: var(--accent); }
+        .uc4-dialog { max-width: 600px; max-height: 92vh; overflow-y: auto; font-family: var(--font-display); }
+        .uc4-dialog h3 { font-size: 1.3rem; }
+        .uc4-dialog p, .uc4-dialog li { font-size: 1rem; line-height: 1.5; color: var(--text); }
+        .uc4-steps { margin: 1rem 0; padding-left: 1.6rem; }
+        .uc4-steps li { margin-bottom: 0.5rem; }
+        .uc4-dialog .uc4-warn { color: var(--warning); }
+        .uc4-dialog .uc4-wait { color: var(--text-dim); }
+        .uc4-changes { max-height: 11rem; overflow-y: auto; list-style: none; margin: 0 0 1rem; padding: 0.6rem 0.8rem; background: var(--bg-input); }
+        .uc4-dialog .uc4-changes li { font-family: var(--font-mono); font-size: 0.9rem; }
+        .uc4-dialog .modal-actions { flex-wrap: wrap; }
+        .uc4-dialog .btn { font-size: 0.95rem; }
+        
         /* Filename Prompt Dialog */
         .filename-dialog {
             background: var(--bg-panel);
@@ -2587,11 +2601,8 @@
         
         /* Disabled state for preview mode */
         body.preview-mode .file-actions .btn:not(.preview-allowed),
-        body.preview-mode .nav-bar select,
         body.preview-mode .nav-bar .btn,
-        body.preview-mode .group-tabs button,
         body.preview-mode .group-name-display,
-        body.preview-mode .focused-inline-group-selector .selector-tab,
         body.preview-mode .focused-inline-group-selector .group-name-badge {
             pointer-events: none;
             opacity: 0.5;
@@ -2867,9 +2878,13 @@
             <button class="btn" id="exportBtn" onclick="exportSysEx()" disabled>Export SysEx</button>
             <button class="btn" id="exportJsonBtn" onclick="exportJSON()" disabled>Export JSON</button>
             <span class="btn-divider"></span>
+            <button class="btn" id="uc4ConnectBtn" onclick="uc4Device.connect()">Connect UC4</button>
+            <button class="btn" id="uc4ReadBtn" onclick="uc4Device.read()" title="Bring your setups in from the UC4, with a backup">Read from UC4</button>
+            <button class="btn" id="uc4SendBtn" onclick="uc4Device.send()" title="Send the setup you are looking at to the UC4">Send this setup</button>
+            <span class="btn-divider"></span>
             <button class="btn" id="undoBtn" onclick="undo()" disabled title="Undo (Ctrl+Z)">↶ Undo</button>
             <button class="btn" id="redoBtn" onclick="redo()" disabled title="Redo (Ctrl+Y)">↷ Redo</button>
-            <button class="btn" id="resetBtn" onclick="confirmReset()" title="Reset to imported SysEx or defaults">⟲ Reset</button>
+            <button class="btn" id="resetBtn" onclick="confirmReset()" title="Go back to how it was loaded">⟲ Reset</button>
             <span class="btn-divider"></span>
             <a href="UC4_EDITOR_GUIDE.html" class="btn help-link" target="_blank" title="Usage Guide">? Guide</a>
         </div>
@@ -2938,6 +2953,8 @@
     </footer>
 
     <script src="lib/uc4-sysex.js"></script>
+    <script src="lib/uc4-config.js"></script>
+    <script src="lib/uc4-webmidi.js"></script>
     <script>
         // ============================================================
         // UC4 SysEx Editor - Core Logic
@@ -2969,6 +2986,8 @@
         let isModified = false;
         let suppressModified = false;
         let dirtyBanks = new Set();
+        let dataOrigin = 'factory';  // 'factory', 'file' or 'device': where the 18 setups came from
+        let loadedBuffer = null;     // The 18 setups as they were loaded, before edits
         
         // Setup Manager State
         let setupManagerOpen = false;
@@ -3636,6 +3655,7 @@ ${last ? `Last Error:
         
         function setValue(setupIdx, secId, bank, valueIdx, value) {
             if (!sectionIndex) return;
+            if (previewMode) return;  // A preview is read-only, whichever way an edit arrives
             
             const loc = UC4.locate(sectionIndex, setupIdx, secId, bank, valueIdx);
             if (!loc) {
@@ -5169,74 +5189,17 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
             if (!file) return;
             
             try {
-                const buffer = await file.arrayBuffer();
-                const bytes = new Uint8Array(buffer);
-                
-                // Log the load attempt
-                logAction(Action.LOAD_SYSEX, { filename: file.name, bytes: bytes.length });
-                
-                // Validate using unified function
-                const validation = validateSyx(bytes);
-                if (!validation.valid) {
-                    showError(validation.code, validation.message, validation.detail);
-                    return;
+                const bytes = new Uint8Array(await file.arrayBuffer());
+                if (bytes.length === UC4.ONE_SETUP_LENGTH) {
+                    const info = UC4.inspectDump(bytes);
+                    if (info.error) showError(ErrorCode.FILE_READ_FAILED, 'Not a usable one-setup dump: ' + info.error);
+                    else if (uc4Device.loadOneSetup(bytes, `Import ${file.name}`, true)) {
+                        markModified();
+                        showToast(`Imported setup ${info.setup + 1}`, 'success');
+                    }
+                } else {
+                    loadSysexBytes(bytes, file.name, 'file');
                 }
-                
-                rawBuffer = bytes;
-                sectionIndex = buildIndex(rawBuffer);
-                
-                // Initialize factory templates from this SysEx
-                initFactoryTemplates();
-                
-                // Store original for reset
-                originalBuffer = new Uint8Array(rawBuffer);
-                
-                // Clear previous session - new import is clean slate
-                clearSession();
-                
-                // Clear undo/redo stacks
-                undoStack.length = 0;
-                redoStack.length = 0;
-                updateUndoRedoUI();
-                
-                // Enable UI
-                document.getElementById('setupSelect').disabled = false;
-                document.getElementById('setupSelect').value = '0';
-                document.getElementById('exportBtn').disabled = false;
-                document.getElementById('exportJsonBtn').disabled = false;
-                document.getElementById('manageSetupsBtn').disabled = false;
-                document.getElementById('libraryBtn').disabled = false;
-                updateImportDropdownState();
-                updateLibrarySourceBadge();
-                
-                currentSetup = 0;
-                encoderGroup = 0;
-                faderGroup = 0;
-                isModified = false;
-                dirtyBanks.clear();
-                
-                // Clear setup labels on fresh import
-                setupLabels.clear();
-                librarySourceMap.clear();
-                differsFromFactoryCache.clear();
-                
-                // Auto-label setups that match factory Ableton configs
-                checkAllAbletonLabels();
-                
-                updateGroupTabs('encoderGroupTabs', 0);
-                updateGroupTabs('faderGroupTabs', 0);
-                updateGroupNames();
-                updateStatus('loaded', `Loaded: ${file.name}`);
-                document.getElementById('fileInfo').textContent = `${file.name} (${rawBuffer.length.toLocaleString()} bytes)`;
-                
-                // Build initial conflict map
-                rebuildConflictMap();
-                
-                // Refresh all setup-related UI
-                const allSetups = Array.from({ length: 18 }, (_, i) => i);
-                afterSetupStateMutation(allSetups);
-                
-                renderFocusedView();
             } catch (err) {
                 showError(ErrorCode.FILE_READ_FAILED, 'Error loading file: ' + err.message);
             }
@@ -5244,19 +5207,92 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
             e.target.value = '';
         });
         
+        // Load a full dump, from a file or read from the UC4. True if it was valid.
+        function loadSysexBytes(bytes, sourceName, origin) {
+            // Log the load attempt
+            logAction(Action.LOAD_SYSEX, { filename: sourceName, bytes: bytes.length });
+            
+            // Validate using unified function
+            const validation = validateSyx(bytes);
+            if (!validation.valid) {
+                showError(validation.code, validation.message, validation.detail);
+                return false;
+            }
+            
+            rawBuffer = bytes;
+            dataOrigin = origin;
+            loadedBuffer = new Uint8Array(bytes);
+            sectionIndex = buildIndex(rawBuffer);
+            
+            // Store original for reset
+            originalBuffer = new Uint8Array(rawBuffer);
+            
+            // Clear previous session - new import is clean slate
+            clearSession();
+            
+            // Clear undo/redo stacks
+            undoStack.length = 0;
+            redoStack.length = 0;
+            updateUndoRedoUI();
+            
+            // Enable UI
+            document.getElementById('setupSelect').disabled = false;
+            document.getElementById('setupSelect').value = '0';
+            document.getElementById('exportBtn').disabled = false;
+            document.getElementById('exportJsonBtn').disabled = false;
+            document.getElementById('manageSetupsBtn').disabled = false;
+            document.getElementById('libraryBtn').disabled = false;
+            updateImportDropdownState();
+            updateLibrarySourceBadge();
+            
+            currentSetup = 0;
+            encoderGroup = 0;
+            faderGroup = 0;
+            isModified = false;
+            dirtyBanks.clear();
+            
+            // Clear setup labels on fresh import
+            setupLabels.clear();
+            librarySourceMap.clear();
+            differsFromFactoryCache.clear();
+            
+            // Auto-label setups that match factory Ableton configs
+            checkAllAbletonLabels();
+            
+            updateGroupTabs('encoderGroupTabs', 0);
+            updateGroupTabs('faderGroupTabs', 0);
+            updateGroupNames();
+            updateStatus('loaded', `Loaded: ${sourceName}`);
+            document.getElementById('fileInfo').textContent = `${sourceName} (${rawBuffer.length.toLocaleString()} bytes)`;
+            
+            // Build initial conflict map
+            rebuildConflictMap();
+            
+            // Refresh all setup-related UI
+            const allSetups = Array.from({ length: 18 }, (_, i) => i);
+            afterSetupStateMutation(allSetups);
+            
+            renderFocusedView();
+            return true;
+        }
+        
+        // Bring every edited bank's checksum up to date in rawBuffer
+        function finalizeChecksums() {
+            // dirtyBanks contains "${setupIdx}-${actualSecId}-${actualBank}"
+            for (const key of dirtyBanks) {
+                const [, secId, bank] = key.split('-').map(Number);
+                const sec = sectionIndex[secId];
+                if (sec && sec[bank]) {
+                    recalcBankChecksum(rawBuffer, sec[bank].dataOffset);
+                }
+            }
+        }
+        
         function exportSysEx() {
             if (!rawBuffer) return;
             
             promptFilename('uc4_edited.syx', 'Export SysEx', (filename) => {
-                // Recalculate all dirty checksums
-                // dirtyBanks contains "${setupIdx}-${actualSecId}-${actualBank}"
-                for (const key of dirtyBanks) {
-                    const [, secId, bank] = key.split('-').map(Number);
-                    const sec = sectionIndex[secId];
-                    if (sec && sec[bank]) {
-                        recalcBankChecksum(rawBuffer, sec[bank].dataOffset);
-                    }
-                }
+                finalizeChecksums();
                 dirtyBanks.clear();
                 
                 const blob = new Blob([rawBuffer], { type: 'application/octet-stream' });
@@ -5405,6 +5441,8 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
                         }
                     }
                 }
+                
+                if (new Set(data.setups.map(x => x.index)).size === NUM_SETUPS) dataOrigin = 'file';
                 
                 // Invalidate all diff caches after import
                 differsFromFactoryCache.clear();
@@ -5598,6 +5636,7 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
         // ============================================================
         
         function showGroupNameEditor(setupIdx, group) {
+            if (previewMode) { showToast('This is a preview. Import it to change it.', 'info'); return; }
             const data = getGroupNameData(setupIdx, group);
             const currentDisplay = data ? data.display : `GrP${group + 1}`;
             const hasNonCanonical = data?.hasNonCanonical || false;
@@ -5629,7 +5668,7 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
                     
                     <p class="preview">UC4 will show: <span id="groupNamePreview">${escapeHtml(currentDisplay).replace(/ /g, '·')}</span></p>
                     
-                    <p class="hint">Valid: 0-9 A b C d E F G H I J L n O t P S r U Y - _ space</p>
+                    <p class="hint">Valid: 0-9 A b C d E F G H I J L M n O t P S r U Y Z - _ ' " = space. M looks like a wide n</p>
                     <p class="error" id="groupNameError"></p>
                     
                     <div class="modal-actions">
@@ -5768,6 +5807,7 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
         // ============================================================
         
         function recordUndo(action) {
+            if (previewMode) return;
             if (!action.description) {
                 action.description = generateDescription(action);
             }
@@ -5787,6 +5827,7 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
         }
         
         function recordUndoCoalesced(action) {
+            if (previewMode) return;
             const last = undoStack[undoStack.length - 1];
             
             // Check if we should coalesce with previous action
@@ -5872,12 +5913,7 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
         }
         
         function confirmReset() {
-            const hasOriginal = originalBuffer !== null;
-            const message = hasOriginal 
-                ? 'Reset all changes back to the imported SysEx?\n\nThis will discard all modifications.'
-                : 'Load default UC4 configuration?\n\nNo SysEx was imported, so this will load factory defaults.';
-            
-            if (confirm(message)) {
+            if (confirm('Go back to how everything was when it was loaded?\n\nThis discards every edit since then.')) {
                 performReset();
             }
         }
@@ -5887,13 +5923,8 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
                 // Reset to imported SysEx
                 rawBuffer = new Uint8Array(originalBuffer);
                 sectionIndex = buildIndex(rawBuffer);
-                
-                // Re-initialize factory templates
-                initFactoryTemplates();
             } else {
-                // Load default - create a basic UC4 config
-                // For now, just show a message since we don't have a default template
-                showToast('No SysEx imported - import a SysEx file first', 'warning');
+                showToast('Nothing is loaded yet', 'warning');
                 return;
             }
             
@@ -5927,8 +5958,9 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
             
             // Re-render
             renderCurrentView();
-            updateStatus('loaded', 'Reset to imported SysEx');
-            showToast('Reset to imported SysEx', 'success');
+            clearSession();
+            updateStatus('loaded', 'Back to how it was loaded');
+            showToast('Back to how it was loaded', 'success');
         }
         
         function applyAction(action, reverse) {
@@ -6176,7 +6208,8 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
                         faderGroup,
                         currentView
                     },
-                    dirtyBanks: Array.from(dirtyBanks)
+                    dirtyBanks: Array.from(dirtyBanks),
+                    origin: dataOrigin
                 };
                 
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(sessionData));
@@ -6235,10 +6268,9 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
         
         function restoreSession(session) {
             rawBuffer = new Uint8Array(session.buffer);
+            dataOrigin = session.origin || 'factory';
+            loadedBuffer = null;
             sectionIndex = buildIndex(rawBuffer);
-            
-            // Initialize factory templates from restored SysEx
-            initFactoryTemplates();
             
             // Allow Reset to function after restore
             originalBuffer = new Uint8Array(rawBuffer);
@@ -8300,16 +8332,11 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
         // Each setup has unique channel (1-16 for setups 1-16, 13-14 for setups 17-18)
         // and group-specific CC/Note patterns
         
-        function initFactoryTemplates() {
-            if (!rawBuffer || !sectionIndex) {
-                console.error('Cannot init factory templates: no SysEx loaded');
-                return;
-            }
-            
-            FACTORY_TEMPLATES = [];
-            for (let setupIdx = 0; setupIdx < 18; setupIdx++) {
-                FACTORY_TEMPLATES[setupIdx] = captureSetupSnapshot(setupIdx);
-            }
+        // factoryBytes is always the factory dump, never an imported file or the user's own setups
+        function initFactoryTemplates(factoryBytes) {
+            const { get } = UC4.accessor(factoryBytes);
+            FACTORY_TEMPLATES = Array.from({ length: 18 }, (_, s) => captureSetupSnapshot(s, get));
+            differsFromFactoryCache.clear();
             
             // Initialize Ableton hashes for auto-labeling
             initAbletonHashes();
@@ -8376,15 +8403,17 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
         };
         
         // Snapshot functions
-        function captureSetupSnapshot(setupIdx) {
+        // get reads the dump being edited unless another dump's reader is given
+        function captureSetupSnapshot(setupIdx, get = getValue) {
+            const eight = (read, g) => Array.from({ length: 8 }, (_, i) => read(get, setupIdx, g, i));
             return {
                 groups: Array.from({ length: 8 }, (_, g) => ({
-                    name: getGroupName(setupIdx, g),
-                    encoders: Array.from({ length: 8 }, (_, i) => getEncoderData(setupIdx, g, i)),
-                    pushButtons: Array.from({ length: 8 }, (_, i) => getPushData(setupIdx, g, i)),
-                    greenButtons: Array.from({ length: 8 }, (_, i) => getGreenData(setupIdx, g, i)),
-                    faders: Array.from({ length: 8 }, (_, i) => getFaderData(setupIdx, g, i)),
-                    fader9: getFader9Data(setupIdx, g),
+                    name: UC4.readGroupName(get, setupIdx, g)?.display ?? `GrP${g + 1}`,
+                    encoders: eight(UC4.readEncoder, g),
+                    pushButtons: eight(UC4.readPush, g),
+                    greenButtons: eight(UC4.readGreen, g),
+                    faders: eight(UC4.readFader, g),
+                    fader9: UC4.readFader9(get, setupIdx, g),
                 })),
             };
         }
@@ -9103,6 +9132,10 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
         // Reset to Factory Dialog
         function showResetToFactoryDialog() {
             if (setupManagerSelection.size === 0) return;
+            if (!FACTORY_TEMPLATES) {
+                showToast('Factory settings aren\'t loaded. Reload the page and choose factory_default.syx when asked.', 'warning');
+                return;
+            }
             
             const indices = [...setupManagerSelection].sort((a, b) => a - b);
             const count = indices.length;
@@ -9955,6 +9988,7 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
                 }
                 
                 logAction(Action.FACTORY_LOADED, { source: 'fetch' });
+                initFactoryTemplates(bytes);
                 return bytes;
                 
             } catch (err) {
@@ -10054,6 +10088,7 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
                                 
                                 cleanup();
                                 logAction(Action.FACTORY_LOADED, { source: 'picker' });
+                                initFactoryTemplates(bytes);
                                 resolve(bytes);
                             } catch (err) {
                                 showError(ErrorCode.FILE_READ_FAILED, 'Could not read file');
@@ -10075,11 +10110,12 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
             }
             
             rawBuffer = bytes;
+            dataOrigin = 'factory';
+            loadedBuffer = new Uint8Array(bytes);
             sectionIndex = buildIndex(rawBuffer);
             
-            // Initialize factory templates from loaded SysEx
-            // Must be done before any differsFromFactory checks
-            initFactoryTemplates();
+            // Reset goes back to this until something else is loaded
+            originalBuffer = new Uint8Array(bytes);
             
             // Enable UI
             document.getElementById('setupSelect').disabled = false;
@@ -10138,6 +10174,8 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
                 
                 if (result === 'restore') {
                     logAction(Action.SESSION_RESTORE, { success: true });
+                    // Factory settings are still needed, to compare with and reset to
+                    if (window.location.protocol !== 'file:') await loadFactoryDefault();
                     restoreSession(savedSession);
                     return;
                 } else if (result === 'discard-permanently') {
@@ -11073,129 +11111,32 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
             document.body.classList.add('preview-mode');
             renderPreviewBanner();
             updateUndoRedoUI();
-            renderCurrentView();
             updateSetupDropdownLabels();
+            showCurrentSelection();
             
             showToast(`Previewing: ${entry.name}`, 'info');
         }
         
+        // Same writers as the editor and import, but into previewBuffer
         function applyGroupsToPreviewBuffer(setupIdx, groups) {
-            // This writes directly to previewBuffer using low-level encode
+            const set = (s, secId, bank, valueIdx, value) => {
+                const loc = UC4.locate(sectionIndex, s, secId, bank, valueIdx);
+                if (loc && Number.isInteger(value) && value >= 0 && value <= 255) {
+                    encodeValue(previewBuffer, loc.dataOffset, loc.valueIdx, value);
+                }
+            };
+            const kinds = [
+                ['encoders', UC4.writeEncoder], ['pushButtons', UC4.writePush],
+                ['greenButtons', UC4.writeGreen], ['faders', UC4.writeFader]
+            ];
             for (const group of groups) {
                 const g = group.index;
-                
-                // Apply encoders
-                if (group.encoders) {
-                    for (let i = 0; i < 8; i++) {
-                        if (group.encoders[i]) {
-                            applyEncoderToPreviewBuffer(setupIdx, g, i, group.encoders[i]);
-                        }
-                    }
+                for (const [key, write] of kinds) {
+                    (group[key] || []).forEach((data, i) => { if (data) write(set, setupIdx, g, i, data); });
                 }
-                
-                // Apply push buttons
-                if (group.pushButtons) {
-                    for (let i = 0; i < 8; i++) {
-                        if (group.pushButtons[i]) {
-                            applyPushToPreviewBuffer(setupIdx, g, i, group.pushButtons[i]);
-                        }
-                    }
-                }
-                
-                // Apply green buttons
-                if (group.greenButtons) {
-                    for (let i = 0; i < 8; i++) {
-                        if (group.greenButtons[i]) {
-                            applyGreenToPreviewBuffer(setupIdx, g, i, group.greenButtons[i]);
-                        }
-                    }
-                }
-                
-                // Apply faders
-                if (group.faders) {
-                    for (let i = 0; i < 8; i++) {
-                        if (group.faders[i]) {
-                            applyFaderToPreviewBuffer(setupIdx, g, i, group.faders[i]);
-                        }
-                    }
-                }
-                
-                // Apply fader9
-                if (group.fader9) {
-                    applyFader9ToPreviewBuffer(setupIdx, g, group.fader9);
-                }
-                
-                // Apply group name
-                if (group.name) {
-                    applyGroupNameToPreviewBuffer(setupIdx, g, group.name);
-                }
-            }
-        }
-        
-        // Low-level preview buffer writers (mirror the setXXXData functions but write to previewBuffer)
-        function setPreviewValue(setupIdx, secId, bank, valueIdx, value) {
-            if (!sectionIndex) return;
-            const loc = computeActualLocation(setupIdx, secId, bank, valueIdx);
-            const sec = sectionIndex[loc.actualSecId];
-            if (!sec) return;
-            const bnk = sec[loc.actualBank];
-            if (!bnk) return;
-            encodeValue(previewBuffer, bnk.dataOffset, loc.actualValueIdx, value);
-        }
-        
-        function applyEncoderToPreviewBuffer(setupIdx, group, enc, data) {
-            const idx = group * 8 + enc;
-            const chanType = ((data.type & 0x0F) << 4) | ((data.channel - 1) & 0x0F);
-            const accDisp = ((data.acc & 0x0F) << 4) | (data.display & 0x0F);
-            setPreviewValue(setupIdx, 0x1C, 0x00, idx, chanType);
-            setPreviewValue(setupIdx, 0x1C, 0x40, idx, data.cc || data.number || 0);
-            setPreviewValue(setupIdx, 0x1C, 0x80, idx, data.min || 0);
-            setPreviewValue(setupIdx, 0x1C, 0xC0, idx, data.max !== undefined ? data.max : 127);
-            setPreviewValue(setupIdx, 0x1D, 0x00, idx, accDisp);
-        }
-        
-        function applyPushToPreviewBuffer(setupIdx, group, btn, data) {
-            const idx = group * 8 + btn;
-            const chanType = ((data.type & 0x0F) << 4) | ((data.channel - 1) & 0x0F);
-            setPreviewValue(setupIdx, 0x1E, 0x00, idx, chanType);
-            setPreviewValue(setupIdx, 0x1E, 0x40, idx, data.number || 0);
-            setPreviewValue(setupIdx, 0x1E, 0x80, idx, data.lower || 0);
-            setPreviewValue(setupIdx, 0x1E, 0xC0, idx, data.upper !== undefined ? data.upper : 127);
-        }
-        
-        function applyGreenToPreviewBuffer(setupIdx, group, btn, data) {
-            const idx = group * 8 + btn;
-            const chanType = ((data.type & 0x0F) << 4) | ((data.channel - 1) & 0x0F);
-            setPreviewValue(setupIdx, 0x1F, 0x00, idx, chanType);
-            setPreviewValue(setupIdx, 0x1F, 0x40, idx, data.number || 0);
-            setPreviewValue(setupIdx, 0x1F, 0x80, idx, data.lower || 0);
-            setPreviewValue(setupIdx, 0x1F, 0xC0, idx, data.upper !== undefined ? data.upper : 127);
-        }
-        
-        function applyFaderToPreviewBuffer(setupIdx, group, fader, data) {
-            const idx = group * 8 + fader;
-            const chanType = ((data.type & 0x0F) << 4) | ((data.channel - 1) & 0x0F);
-            setPreviewValue(setupIdx, 0x20, 0x00, idx, chanType);
-            setPreviewValue(setupIdx, 0x20, 0x40, idx, data.cc || data.number || 0);
-            setPreviewValue(setupIdx, 0x20, 0x80, idx, data.min || 0);
-            setPreviewValue(setupIdx, 0x20, 0xC0, idx, data.max !== undefined ? data.max : 127);
-        }
-        
-        function applyFader9ToPreviewBuffer(setupIdx, group, data) {
-            const chanType = ((data.type & 0x0F) << 4) | ((data.channel - 1) & 0x0F);
-            setPreviewValue(setupIdx, 0x21, 0x00, group, chanType);
-            setPreviewValue(setupIdx, 0x21, 0x40, group, data.cc || data.number || 0);
-            setPreviewValue(setupIdx, 0x21, 0x80, group, data.min || 0);
-            setPreviewValue(setupIdx, 0x21, 0xC0, group, data.max !== undefined ? data.max : 127);
-        }
-        
-        function applyGroupNameToPreviewBuffer(setupIdx, group, name) {
-            const result = stringToGroupNameValues(name);
-            if (result.error) return;
-            
-            const baseIdx = setupIdx * 8 + group;
-            for (let i = 0; i < 4; i++) {
-                setPreviewValue(0, 0x1B, i * 0x40, baseIdx, result.values[i]);
+                if (group.fader9) UC4.writeFader9(set, setupIdx, g, group.fader9);
+                const name = stringToGroupNameValues(group.name || '');
+                if (group.name && !name.error) UC4.writeGroupName(set, setupIdx, g, name.values);
             }
         }
         
@@ -11230,21 +11171,26 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
             }
         }
         
-        function exitPreviewMode() {
+        // Setup menu, group buttons, names and view, all from the current selection
+        function showCurrentSelection() {
+            document.getElementById('setupSelect').value = String(currentSetup);
+            updateGroupTabs('encoderGroupTabs', encoderGroup);
+            updateGroupTabs('faderGroupTabs', faderGroup);
+            updateGroupNames();
+            rebuildConflictMap();
+            setView(currentView);
+        }
+        
+        // Every way out of a preview: back to the setup, groups and view from before it
+        function leavePreview() {
             if (!previewMode) return;
-            
-            // Restore UI state
             if (prePreviewState) {
                 currentSetup = prePreviewState.currentSetup;
                 encoderGroup = prePreviewState.encoderGroup;
                 faderGroup = prePreviewState.faderGroup;
                 currentView = prePreviewState.currentView;
-                if (typeof overviewTab !== 'undefined') {
-                    overviewTab = prePreviewState.overviewTab;
-                }
+                overviewTab = prePreviewState.overviewTab;
             }
-            
-            // Clear preview state
             previewBuffer = null;
             previewMode = false;
             previewEntry = null;
@@ -11252,16 +11198,18 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
             previewLabels.clear();
             prePreviewState = null;
             
-            // Update UI
             document.body.classList.remove('preview-mode');
             const banner = document.getElementById('previewBanner');
             if (banner) banner.remove();
             
             updateUndoRedoUI();
-            renderCurrentView();
             updateSetupDropdownLabels();
-            
-            // Reopen library modal
+            showCurrentSelection();
+        }
+        
+        function exitPreviewMode() {
+            if (!previewMode) return;
+            leavePreview();
             openLibraryModal();
         }
         
@@ -11275,16 +11223,7 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
             const entry = previewEntry;
             const configData = previewConfigData;
             
-            // Exit preview mode first
-            previewBuffer = null;
-            previewMode = false;
-            previewEntry = null;
-            previewConfigData = null;
-            previewLabels.clear();
-            prePreviewState = null;
-            document.body.classList.remove('preview-mode');
-            const banner = document.getElementById('previewBanner');
-            if (banner) banner.remove();
+            leavePreview();
             
             // Show import dialog (Phase 4)
             showImportDialog(entry, configData);
@@ -11799,20 +11738,7 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
         }
         
         function exitPreviewModeIfActive() {
-            if (previewMode) {
-                // Clean exit without reopening library
-                previewBuffer = null;
-                previewMode = false;
-                previewEntry = null;
-                previewConfigData = null;
-                previewLabels.clear();
-                prePreviewState = null;
-                document.body.classList.remove('preview-mode');
-                const banner = document.getElementById('previewBanner');
-                if (banner) banner.remove();
-                updateUndoRedoUI();
-                renderCurrentView();
-            }
+            leavePreview();
         }
         
         function importLibraryEntry(entryId) {
@@ -12173,6 +12099,7 @@ ${description}
         
         initializeEditor();
     </script>
+    <script src="lib/uc4-device-ui.js"></script>
 </body>
 </html>
 
