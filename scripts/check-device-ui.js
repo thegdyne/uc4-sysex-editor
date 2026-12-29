@@ -97,6 +97,7 @@ async function main() {
         await press(page, 'Send setup 14');
         await dialog(page).getByText('Now look at the UC4').waitFor();
         await shot(page, '4-sent');
+        assert.match(await text(page), /straight to SE14, with no count/);
         const [one] = await sent(page);
         const unit = Uint8Array.from(HARDWARE);
         assert.equal(UC4.applySetupDump(unit, Uint8Array.from(one)), 13);
@@ -139,6 +140,56 @@ async function main() {
         await press(page, 'Keep my edits');
         assert.equal(await cc(), 55);
 
+        // Factory still means factory after importing somebody's file; Reset goes back to that file
+        await page.setInputFiles('#sysexInput', path.join(ROOT, 'test/fixtures/hardware-2026-12-12.syx'));
+        await page.waitForFunction(() => dataOrigin === 'file');
+        assert.equal(await page.evaluate(() => differsFromFactory(0)), true);
+        await page.evaluate(() => {
+            setupManagerSelection = new Set([0]);
+            showResetToFactoryDialog(); performResetToFactory();
+        });
+        assert.equal(await page.evaluate(() => differsFromFactory(0)), false);
+        const factory = fs.readFileSync(path.join(ROOT, 'factory_default.syx'));
+        assert.deepEqual(await page.evaluate(() => { finalizeChecksums(); return Array.from(UC4.buildSetupDump(rawBuffer, 0)); }),
+            Array.from(UC4.buildSetupDump(factory, 0)));
+        await page.evaluate(() => performReset());
+        assert.deepEqual(Buffer.from(await page.evaluate(() => Array.from(rawBuffer))), HARDWARE);
+
+        // Names with the UC4's symbols survive a whole-setup undo
+        await page.evaluate(() => { setGroupName(4, 3, [37, 35, 36, 32]); window.snap = captureSetupSnapshot(4); setGroupName(4, 3, [1, 1, 1, 1]); restoreSetupSnapshot(4, window.snap); });
+        assert.deepEqual(await page.evaluate(() => getGroupNameData(4, 3).values), [37, 35, 36, 32]);
+        await page.evaluate(() => performReset());
+
+        // Preview shows exactly what import would write, for every library entry, and changes nothing
+        for (const e of JSON.parse(fs.readFileSync(path.join(ROOT, 'library/index.json'), 'utf8')).entries) {
+            const r = await page.evaluate(async (id) => {
+                const before = Array.from(rawBuffer).join();
+                openLibraryModal();
+                while (!document.querySelector('.library-entry-card, [onclick^="previewLibraryEntry"]')) await new Promise(r => setTimeout(r, 20));
+                await previewLibraryEntry(id);
+                const config = previewConfigData;
+                const setups = config.setups || [{ index: 0, groups: config.groups }];
+                const seen = setups.map(s => JSON.stringify(captureSetupSnapshot(s.index)));
+                const untouched = Array.from(rawBuffer).join() === before;
+                exitPreviewMode();
+                closeLibraryModal();
+                const wanted = setups.map(s => {
+                    for (const g of s.groups) {
+                        g.encoders.forEach((d, i) => setEncoderData(s.index, g.index, i, d));
+                        g.pushButtons.forEach((d, i) => setPushData(s.index, g.index, i, d));
+                        g.greenButtons.forEach((d, i) => setGreenData(s.index, g.index, i, d));
+                        g.faders.forEach((d, i) => setFaderData(s.index, g.index, i, d));
+                        setFader9Data(s.index, g.index, g.fader9);
+                        setGroupName(s.index, g.index, stringToGroupNameValues(g.name).values);
+                    }
+                    return JSON.stringify(captureSetupSnapshot(s.index));
+                });
+                performReset();
+                return { untouched, same: seen.join() === wanted.join(), mode: previewMode };
+            }, e.id);
+            assert.deepEqual(r, { untouched: true, same: true, mode: false }, e.id);
+        }
+
         // Every library entry imports without a warning
         for (const id of ['elektron-digitakt2', 'generic-cc-sequential', 'generic-channel-per-group']) {
             const ok = await page.evaluate(async (entryId) => {
@@ -148,8 +199,15 @@ async function main() {
                 return JSON.stringify(got).slice(0, 200);
             }, id);
             assert.doesNotMatch(ok, /error/i, `${id}: ${ok}`);
-            console.log(id, ok.slice(0, 90));
         }
+
+        // A reload offers unsaved edits back, and factory is still known
+        await page.evaluate(() => { selectSetup('5'); updateEncoder(0, 'cc', '77'); saveSession(); });
+        page.on('dialog', d => d.accept());
+        await page.reload();
+        await page.click('#restoreBtn');
+        await page.waitForFunction(() => rawBuffer && getEncoderData(5, 0, 0).cc === 77);
+        assert.equal(await page.evaluate(() => Boolean(FACTORY_TEMPLATES) && differsFromFactory(5)), true);
 
         // A browser with no Web MIDI
         const plain = await start(false);
