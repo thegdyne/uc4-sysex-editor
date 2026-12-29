@@ -1,0 +1,2483 @@
+{
+  "format": "uc4-editor-setup",
+  "version": "1.0.0",
+  "exportedBy": {
+    "app": "uc4-sysex-editor",
+    "version": "1.0.0"
+  },
+  "label": "ChPerGrp",
+  "groups": [
+    {
+      "index": 0,
+      "name": "Ch 1",
+      "encoders": [
+        {
+          "channel": 1,
+          "type": 2,
+          "cc": 1,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "type": 2,
+          "cc": 2,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "type": 2,
+          "cc": 3,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "type": 2,
+          "cc": 4,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "type": 2,
+          "cc": 5,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "type": 2,
+          "cc": 6,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "type": 2,
+          "cc": 7,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "type": 2,
+          "cc": 8,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        }
+      ],
+      "pushButtons": [
+        {
+          "channel": 1,
+          "typeNibble": 16,
+          "cc": 20,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "typeNibble": 16,
+          "cc": 21,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "typeNibble": 16,
+          "cc": 22,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "typeNibble": 16,
+          "cc": 23,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "typeNibble": 16,
+          "cc": 24,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "typeNibble": 16,
+          "cc": 25,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "typeNibble": 16,
+          "cc": 26,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "typeNibble": 16,
+          "cc": 27,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        }
+      ],
+      "greenButtons": [
+        {
+          "channel": 1,
+          "typeNibble": 16,
+          "cc": 28,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "typeNibble": 16,
+          "cc": 29,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "typeNibble": 16,
+          "cc": 30,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "typeNibble": 16,
+          "cc": 31,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "typeNibble": 16,
+          "cc": 32,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "typeNibble": 16,
+          "cc": 33,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "typeNibble": 16,
+          "cc": 34,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "typeNibble": 16,
+          "cc": 35,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        }
+      ],
+      "faders": [
+        {
+          "channel": 1,
+          "type": 0,
+          "cc": 9,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "type": 0,
+          "cc": 10,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "type": 0,
+          "cc": 11,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "type": 0,
+          "cc": 12,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "type": 0,
+          "cc": 13,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "type": 0,
+          "cc": 14,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "type": 0,
+          "cc": 15,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 1,
+          "type": 0,
+          "cc": 16,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        }
+      ],
+      "fader9": {
+        "channel": 1,
+        "type": 0,
+        "cc": 17,
+        "min": 0,
+        "max": 127,
+        "mode": 0,
+        "display": 1
+      }
+    },
+    {
+      "index": 1,
+      "name": "Ch 2",
+      "encoders": [
+        {
+          "channel": 2,
+          "type": 2,
+          "cc": 1,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "type": 2,
+          "cc": 2,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "type": 2,
+          "cc": 3,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "type": 2,
+          "cc": 4,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "type": 2,
+          "cc": 5,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "type": 2,
+          "cc": 6,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "type": 2,
+          "cc": 7,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "type": 2,
+          "cc": 8,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        }
+      ],
+      "pushButtons": [
+        {
+          "channel": 2,
+          "typeNibble": 16,
+          "cc": 20,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "typeNibble": 16,
+          "cc": 21,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "typeNibble": 16,
+          "cc": 22,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "typeNibble": 16,
+          "cc": 23,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "typeNibble": 16,
+          "cc": 24,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "typeNibble": 16,
+          "cc": 25,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "typeNibble": 16,
+          "cc": 26,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "typeNibble": 16,
+          "cc": 27,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        }
+      ],
+      "greenButtons": [
+        {
+          "channel": 2,
+          "typeNibble": 16,
+          "cc": 28,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "typeNibble": 16,
+          "cc": 29,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "typeNibble": 16,
+          "cc": 30,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "typeNibble": 16,
+          "cc": 31,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "typeNibble": 16,
+          "cc": 32,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "typeNibble": 16,
+          "cc": 33,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "typeNibble": 16,
+          "cc": 34,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "typeNibble": 16,
+          "cc": 35,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        }
+      ],
+      "faders": [
+        {
+          "channel": 2,
+          "type": 0,
+          "cc": 9,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "type": 0,
+          "cc": 10,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "type": 0,
+          "cc": 11,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "type": 0,
+          "cc": 12,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "type": 0,
+          "cc": 13,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "type": 0,
+          "cc": 14,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "type": 0,
+          "cc": 15,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 2,
+          "type": 0,
+          "cc": 16,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        }
+      ],
+      "fader9": {
+        "channel": 2,
+        "type": 0,
+        "cc": 17,
+        "min": 0,
+        "max": 127,
+        "mode": 0,
+        "display": 1
+      }
+    },
+    {
+      "index": 2,
+      "name": "Ch 3",
+      "encoders": [
+        {
+          "channel": 3,
+          "type": 2,
+          "cc": 1,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "type": 2,
+          "cc": 2,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "type": 2,
+          "cc": 3,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "type": 2,
+          "cc": 4,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "type": 2,
+          "cc": 5,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "type": 2,
+          "cc": 6,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "type": 2,
+          "cc": 7,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "type": 2,
+          "cc": 8,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        }
+      ],
+      "pushButtons": [
+        {
+          "channel": 3,
+          "typeNibble": 16,
+          "cc": 20,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "typeNibble": 16,
+          "cc": 21,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "typeNibble": 16,
+          "cc": 22,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "typeNibble": 16,
+          "cc": 23,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "typeNibble": 16,
+          "cc": 24,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "typeNibble": 16,
+          "cc": 25,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "typeNibble": 16,
+          "cc": 26,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "typeNibble": 16,
+          "cc": 27,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        }
+      ],
+      "greenButtons": [
+        {
+          "channel": 3,
+          "typeNibble": 16,
+          "cc": 28,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "typeNibble": 16,
+          "cc": 29,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "typeNibble": 16,
+          "cc": 30,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "typeNibble": 16,
+          "cc": 31,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "typeNibble": 16,
+          "cc": 32,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "typeNibble": 16,
+          "cc": 33,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "typeNibble": 16,
+          "cc": 34,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "typeNibble": 16,
+          "cc": 35,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        }
+      ],
+      "faders": [
+        {
+          "channel": 3,
+          "type": 0,
+          "cc": 9,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "type": 0,
+          "cc": 10,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "type": 0,
+          "cc": 11,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "type": 0,
+          "cc": 12,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "type": 0,
+          "cc": 13,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "type": 0,
+          "cc": 14,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "type": 0,
+          "cc": 15,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 3,
+          "type": 0,
+          "cc": 16,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        }
+      ],
+      "fader9": {
+        "channel": 3,
+        "type": 0,
+        "cc": 17,
+        "min": 0,
+        "max": 127,
+        "mode": 0,
+        "display": 1
+      }
+    },
+    {
+      "index": 3,
+      "name": "Ch 4",
+      "encoders": [
+        {
+          "channel": 4,
+          "type": 2,
+          "cc": 1,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "type": 2,
+          "cc": 2,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "type": 2,
+          "cc": 3,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "type": 2,
+          "cc": 4,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "type": 2,
+          "cc": 5,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "type": 2,
+          "cc": 6,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "type": 2,
+          "cc": 7,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "type": 2,
+          "cc": 8,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        }
+      ],
+      "pushButtons": [
+        {
+          "channel": 4,
+          "typeNibble": 16,
+          "cc": 20,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "typeNibble": 16,
+          "cc": 21,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "typeNibble": 16,
+          "cc": 22,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "typeNibble": 16,
+          "cc": 23,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "typeNibble": 16,
+          "cc": 24,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "typeNibble": 16,
+          "cc": 25,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "typeNibble": 16,
+          "cc": 26,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "typeNibble": 16,
+          "cc": 27,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        }
+      ],
+      "greenButtons": [
+        {
+          "channel": 4,
+          "typeNibble": 16,
+          "cc": 28,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "typeNibble": 16,
+          "cc": 29,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "typeNibble": 16,
+          "cc": 30,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "typeNibble": 16,
+          "cc": 31,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "typeNibble": 16,
+          "cc": 32,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "typeNibble": 16,
+          "cc": 33,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "typeNibble": 16,
+          "cc": 34,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "typeNibble": 16,
+          "cc": 35,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        }
+      ],
+      "faders": [
+        {
+          "channel": 4,
+          "type": 0,
+          "cc": 9,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "type": 0,
+          "cc": 10,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "type": 0,
+          "cc": 11,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "type": 0,
+          "cc": 12,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "type": 0,
+          "cc": 13,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "type": 0,
+          "cc": 14,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "type": 0,
+          "cc": 15,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 4,
+          "type": 0,
+          "cc": 16,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        }
+      ],
+      "fader9": {
+        "channel": 4,
+        "type": 0,
+        "cc": 17,
+        "min": 0,
+        "max": 127,
+        "mode": 0,
+        "display": 1
+      }
+    },
+    {
+      "index": 4,
+      "name": "Ch 5",
+      "encoders": [
+        {
+          "channel": 5,
+          "type": 2,
+          "cc": 1,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "type": 2,
+          "cc": 2,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "type": 2,
+          "cc": 3,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "type": 2,
+          "cc": 4,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "type": 2,
+          "cc": 5,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "type": 2,
+          "cc": 6,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "type": 2,
+          "cc": 7,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "type": 2,
+          "cc": 8,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        }
+      ],
+      "pushButtons": [
+        {
+          "channel": 5,
+          "typeNibble": 16,
+          "cc": 20,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "typeNibble": 16,
+          "cc": 21,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "typeNibble": 16,
+          "cc": 22,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "typeNibble": 16,
+          "cc": 23,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "typeNibble": 16,
+          "cc": 24,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "typeNibble": 16,
+          "cc": 25,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "typeNibble": 16,
+          "cc": 26,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "typeNibble": 16,
+          "cc": 27,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        }
+      ],
+      "greenButtons": [
+        {
+          "channel": 5,
+          "typeNibble": 16,
+          "cc": 28,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "typeNibble": 16,
+          "cc": 29,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "typeNibble": 16,
+          "cc": 30,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "typeNibble": 16,
+          "cc": 31,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "typeNibble": 16,
+          "cc": 32,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "typeNibble": 16,
+          "cc": 33,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "typeNibble": 16,
+          "cc": 34,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "typeNibble": 16,
+          "cc": 35,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        }
+      ],
+      "faders": [
+        {
+          "channel": 5,
+          "type": 0,
+          "cc": 9,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "type": 0,
+          "cc": 10,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "type": 0,
+          "cc": 11,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "type": 0,
+          "cc": 12,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "type": 0,
+          "cc": 13,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "type": 0,
+          "cc": 14,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "type": 0,
+          "cc": 15,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 5,
+          "type": 0,
+          "cc": 16,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        }
+      ],
+      "fader9": {
+        "channel": 5,
+        "type": 0,
+        "cc": 17,
+        "min": 0,
+        "max": 127,
+        "mode": 0,
+        "display": 1
+      }
+    },
+    {
+      "index": 5,
+      "name": "Ch 6",
+      "encoders": [
+        {
+          "channel": 6,
+          "type": 2,
+          "cc": 1,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "type": 2,
+          "cc": 2,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "type": 2,
+          "cc": 3,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "type": 2,
+          "cc": 4,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "type": 2,
+          "cc": 5,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "type": 2,
+          "cc": 6,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "type": 2,
+          "cc": 7,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "type": 2,
+          "cc": 8,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        }
+      ],
+      "pushButtons": [
+        {
+          "channel": 6,
+          "typeNibble": 16,
+          "cc": 20,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "typeNibble": 16,
+          "cc": 21,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "typeNibble": 16,
+          "cc": 22,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "typeNibble": 16,
+          "cc": 23,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "typeNibble": 16,
+          "cc": 24,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "typeNibble": 16,
+          "cc": 25,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "typeNibble": 16,
+          "cc": 26,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "typeNibble": 16,
+          "cc": 27,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        }
+      ],
+      "greenButtons": [
+        {
+          "channel": 6,
+          "typeNibble": 16,
+          "cc": 28,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "typeNibble": 16,
+          "cc": 29,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "typeNibble": 16,
+          "cc": 30,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "typeNibble": 16,
+          "cc": 31,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "typeNibble": 16,
+          "cc": 32,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "typeNibble": 16,
+          "cc": 33,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "typeNibble": 16,
+          "cc": 34,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "typeNibble": 16,
+          "cc": 35,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        }
+      ],
+      "faders": [
+        {
+          "channel": 6,
+          "type": 0,
+          "cc": 9,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "type": 0,
+          "cc": 10,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "type": 0,
+          "cc": 11,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "type": 0,
+          "cc": 12,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "type": 0,
+          "cc": 13,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "type": 0,
+          "cc": 14,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "type": 0,
+          "cc": 15,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 6,
+          "type": 0,
+          "cc": 16,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        }
+      ],
+      "fader9": {
+        "channel": 6,
+        "type": 0,
+        "cc": 17,
+        "min": 0,
+        "max": 127,
+        "mode": 0,
+        "display": 1
+      }
+    },
+    {
+      "index": 6,
+      "name": "Ch 7",
+      "encoders": [
+        {
+          "channel": 7,
+          "type": 2,
+          "cc": 1,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "type": 2,
+          "cc": 2,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "type": 2,
+          "cc": 3,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "type": 2,
+          "cc": 4,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "type": 2,
+          "cc": 5,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "type": 2,
+          "cc": 6,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "type": 2,
+          "cc": 7,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "type": 2,
+          "cc": 8,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        }
+      ],
+      "pushButtons": [
+        {
+          "channel": 7,
+          "typeNibble": 16,
+          "cc": 20,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "typeNibble": 16,
+          "cc": 21,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "typeNibble": 16,
+          "cc": 22,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "typeNibble": 16,
+          "cc": 23,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "typeNibble": 16,
+          "cc": 24,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "typeNibble": 16,
+          "cc": 25,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "typeNibble": 16,
+          "cc": 26,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "typeNibble": 16,
+          "cc": 27,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        }
+      ],
+      "greenButtons": [
+        {
+          "channel": 7,
+          "typeNibble": 16,
+          "cc": 28,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "typeNibble": 16,
+          "cc": 29,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "typeNibble": 16,
+          "cc": 30,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "typeNibble": 16,
+          "cc": 31,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "typeNibble": 16,
+          "cc": 32,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "typeNibble": 16,
+          "cc": 33,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "typeNibble": 16,
+          "cc": 34,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "typeNibble": 16,
+          "cc": 35,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        }
+      ],
+      "faders": [
+        {
+          "channel": 7,
+          "type": 0,
+          "cc": 9,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "type": 0,
+          "cc": 10,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "type": 0,
+          "cc": 11,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "type": 0,
+          "cc": 12,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "type": 0,
+          "cc": 13,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "type": 0,
+          "cc": 14,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "type": 0,
+          "cc": 15,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 7,
+          "type": 0,
+          "cc": 16,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        }
+      ],
+      "fader9": {
+        "channel": 7,
+        "type": 0,
+        "cc": 17,
+        "min": 0,
+        "max": 127,
+        "mode": 0,
+        "display": 1
+      }
+    },
+    {
+      "index": 7,
+      "name": "Ch 8",
+      "encoders": [
+        {
+          "channel": 8,
+          "type": 2,
+          "cc": 1,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "type": 2,
+          "cc": 2,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "type": 2,
+          "cc": 3,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "type": 2,
+          "cc": 4,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "type": 2,
+          "cc": 5,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "type": 2,
+          "cc": 6,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "type": 2,
+          "cc": 7,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "type": 2,
+          "cc": 8,
+          "min": 0,
+          "max": 127,
+          "acc": 3,
+          "display": 1
+        }
+      ],
+      "pushButtons": [
+        {
+          "channel": 8,
+          "typeNibble": 16,
+          "cc": 20,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "typeNibble": 16,
+          "cc": 21,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "typeNibble": 16,
+          "cc": 22,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "typeNibble": 16,
+          "cc": 23,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "typeNibble": 16,
+          "cc": 24,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "typeNibble": 16,
+          "cc": 25,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "typeNibble": 16,
+          "cc": 26,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "typeNibble": 16,
+          "cc": 27,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        }
+      ],
+      "greenButtons": [
+        {
+          "channel": 8,
+          "typeNibble": 16,
+          "cc": 28,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "typeNibble": 16,
+          "cc": 29,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "typeNibble": 16,
+          "cc": 30,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "typeNibble": 16,
+          "cc": 31,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "typeNibble": 16,
+          "cc": 32,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "typeNibble": 16,
+          "cc": 33,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "typeNibble": 16,
+          "cc": 34,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "typeNibble": 16,
+          "cc": 35,
+          "lower": 0,
+          "upper": 127,
+          "mode": 0,
+          "display": 1
+        }
+      ],
+      "faders": [
+        {
+          "channel": 8,
+          "type": 0,
+          "cc": 9,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "type": 0,
+          "cc": 10,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "type": 0,
+          "cc": 11,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "type": 0,
+          "cc": 12,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "type": 0,
+          "cc": 13,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "type": 0,
+          "cc": 14,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "type": 0,
+          "cc": 15,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        },
+        {
+          "channel": 8,
+          "type": 0,
+          "cc": 16,
+          "min": 0,
+          "max": 127,
+          "mode": 0,
+          "display": 1
+        }
+      ],
+      "fader9": {
+        "channel": 8,
+        "type": 0,
+        "cc": 17,
+        "min": 0,
+        "max": 127,
+        "mode": 0,
+        "display": 1
+      }
+    }
+  ]
+}
