@@ -22,6 +22,9 @@ The UC4 can't be asked for its setups and never answers, so each direction needs
 show which, and the UC4's display tells you whether a send was stored. Other browsers can still use Import and
 Export SysEx with a separate SysEx app.
 
+**Tested so far:** a real UC4 with Chrome on a Mac (December 2026). If you use Windows or Linux, please
+[say how it went](https://github.com/thegdyne/uc4-sysex-editor/issues), good or bad. Read first, so you have a backup.
+
 ---
 
 ## Features
