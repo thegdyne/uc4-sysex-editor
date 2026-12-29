@@ -11,14 +11,14 @@
       "index": 0,
       "name": "Grp1",
       "encoders": [
-        { "channel": 1, "type": 0, "cc": 1, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 2, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 3, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 4, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 5, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 6, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 7, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 8, "min": 0, "max": 127, "acc": 3, "display": 1 }
+        { "channel": 1, "type": 2, "cc": 1, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 2, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 3, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 4, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 5, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 6, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 7, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 8, "min": 0, "max": 127, "acc": 3, "display": 1 }
       ],
       "pushButtons": [
         { "channel": 1, "typeNibble": 16, "cc": 20, "lower": 0, "upper": 127, "mode": 0, "display": 1 },
@@ -56,14 +56,14 @@
       "index": 1,
       "name": "Grp2",
       "encoders": [
-        { "channel": 1, "type": 0, "cc": 1, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 2, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 3, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 4, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 5, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 6, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 7, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 8, "min": 0, "max": 127, "acc": 3, "display": 1 }
+        { "channel": 1, "type": 2, "cc": 1, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 2, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 3, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 4, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 5, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 6, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 7, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 8, "min": 0, "max": 127, "acc": 3, "display": 1 }
       ],
       "pushButtons": [
         { "channel": 1, "typeNibble": 16, "cc": 20, "lower": 0, "upper": 127, "mode": 0, "display": 1 },
@@ -101,14 +101,14 @@
       "index": 2,
       "name": "Grp3",
       "encoders": [
-        { "channel": 1, "type": 0, "cc": 1, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 2, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 3, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 4, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 5, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 6, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 7, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 8, "min": 0, "max": 127, "acc": 3, "display": 1 }
+        { "channel": 1, "type": 2, "cc": 1, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 2, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 3, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 4, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 5, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 6, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 7, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 8, "min": 0, "max": 127, "acc": 3, "display": 1 }
       ],
       "pushButtons": [
         { "channel": 1, "typeNibble": 16, "cc": 20, "lower": 0, "upper": 127, "mode": 0, "display": 1 },
@@ -146,14 +146,14 @@
       "index": 3,
       "name": "Grp4",
       "encoders": [
-        { "channel": 1, "type": 0, "cc": 1, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 2, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 3, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 4, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 5, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 6, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 7, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 8, "min": 0, "max": 127, "acc": 3, "display": 1 }
+        { "channel": 1, "type": 2, "cc": 1, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 2, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 3, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 4, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 5, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 6, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 7, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 8, "min": 0, "max": 127, "acc": 3, "display": 1 }
       ],
       "pushButtons": [
         { "channel": 1, "typeNibble": 16, "cc": 20, "lower": 0, "upper": 127, "mode": 0, "display": 1 },
@@ -191,14 +191,14 @@
       "index": 4,
       "name": "Grp5",
       "encoders": [
-        { "channel": 1, "type": 0, "cc": 1, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 2, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 3, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 4, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 5, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 6, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 7, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 8, "min": 0, "max": 127, "acc": 3, "display": 1 }
+        { "channel": 1, "type": 2, "cc": 1, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 2, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 3, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 4, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 5, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 6, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 7, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 8, "min": 0, "max": 127, "acc": 3, "display": 1 }
       ],
       "pushButtons": [
         { "channel": 1, "typeNibble": 16, "cc": 20, "lower": 0, "upper": 127, "mode": 0, "display": 1 },
@@ -236,14 +236,14 @@
       "index": 5,
       "name": "Grp6",
       "encoders": [
-        { "channel": 1, "type": 0, "cc": 1, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 2, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 3, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 4, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 5, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 6, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 7, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 8, "min": 0, "max": 127, "acc": 3, "display": 1 }
+        { "channel": 1, "type": 2, "cc": 1, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 2, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 3, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 4, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 5, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 6, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 7, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 8, "min": 0, "max": 127, "acc": 3, "display": 1 }
       ],
       "pushButtons": [
         { "channel": 1, "typeNibble": 16, "cc": 20, "lower": 0, "upper": 127, "mode": 0, "display": 1 },
@@ -281,14 +281,14 @@
       "index": 6,
       "name": "Grp7",
       "encoders": [
-        { "channel": 1, "type": 0, "cc": 1, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 2, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 3, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 4, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 5, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 6, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 7, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 8, "min": 0, "max": 127, "acc": 3, "display": 1 }
+        { "channel": 1, "type": 2, "cc": 1, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 2, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 3, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 4, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 5, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 6, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 7, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 8, "min": 0, "max": 127, "acc": 3, "display": 1 }
       ],
       "pushButtons": [
         { "channel": 1, "typeNibble": 16, "cc": 20, "lower": 0, "upper": 127, "mode": 0, "display": 1 },
@@ -326,14 +326,14 @@
       "index": 7,
       "name": "Grp8",
       "encoders": [
-        { "channel": 1, "type": 0, "cc": 1, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 2, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 3, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 4, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 5, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 6, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 7, "min": 0, "max": 127, "acc": 3, "display": 1 },
-        { "channel": 1, "type": 0, "cc": 8, "min": 0, "max": 127, "acc": 3, "display": 1 }
+        { "channel": 1, "type": 2, "cc": 1, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 2, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 3, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 4, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 5, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 6, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 7, "min": 0, "max": 127, "acc": 3, "display": 1 },
+        { "channel": 1, "type": 2, "cc": 8, "min": 0, "max": 127, "acc": 3, "display": 1 }
       ],
       "pushButtons": [
         { "channel": 1, "typeNibble": 16, "cc": 20, "lower": 0, "upper": 127, "mode": 0, "display": 1 },

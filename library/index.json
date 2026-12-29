@@ -70,7 +70,7 @@
       "file": "configs/generic-cc-sequential.json",
       "format": "uc4-editor-setup",
       "setupCount": 1,
-      "contentHash": "sha256-63ec93fabf911e67aa8ef24ad0bb3af9f1bd54f1bcbb2b2f1940ddc0f66b0a23",
+      "contentHash": "sha256-ece6ca24fc9c47a2b3ddb976525804bcf5203714c0283f83555ae5029983e104",
       "minEditorVersion": "1.0.0",
       "created": "2026-01-15T00:00:00.000Z",
       "updated": "2026-01-15T00:00:00.000Z"
