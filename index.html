@@ -2887,7 +2887,7 @@
             <span class="btn-divider"></span>
             <button class="btn" id="undoBtn" onclick="undo()" disabled title="Undo (Ctrl+Z)">↶ Undo</button>
             <button class="btn" id="redoBtn" onclick="redo()" disabled title="Redo (Ctrl+Y)">↷ Redo</button>
-            <button class="btn" id="resetBtn" onclick="confirmReset()" title="Reset to imported SysEx or defaults">⟲ Reset</button>
+            <button class="btn" id="resetBtn" onclick="confirmReset()" title="Go back to how it was loaded">⟲ Reset</button>
             <span class="btn-divider"></span>
             <a href="UC4_EDITOR_GUIDE.html" class="btn help-link" target="_blank" title="Usage Guide">? Guide</a>
         </div>
@@ -5226,10 +5226,6 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
             loadedBuffer = new Uint8Array(bytes);
             sectionIndex = buildIndex(rawBuffer);
             
-            // Initialize factory templates from this SysEx
-            // (not from a UC4's own setups: Reset Slot to Factory must stay factory)
-            if (origin !== 'device' || !FACTORY_TEMPLATES) initFactoryTemplates();
-            
             // Store original for reset
             originalBuffer = new Uint8Array(rawBuffer);
             
@@ -5916,12 +5912,7 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
         }
         
         function confirmReset() {
-            const hasOriginal = originalBuffer !== null;
-            const message = hasOriginal 
-                ? 'Reset all changes back to the imported SysEx?\n\nThis will discard all modifications.'
-                : 'Load default UC4 configuration?\n\nNo SysEx was imported, so this will load factory defaults.';
-            
-            if (confirm(message)) {
+            if (confirm('Go back to how everything was when it was loaded?\n\nThis discards every edit since then.')) {
                 performReset();
             }
         }
@@ -5931,13 +5922,8 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
                 // Reset to imported SysEx
                 rawBuffer = new Uint8Array(originalBuffer);
                 sectionIndex = buildIndex(rawBuffer);
-                
-                // Re-initialize factory templates
-                initFactoryTemplates();
             } else {
-                // Load default - create a basic UC4 config
-                // For now, just show a message since we don't have a default template
-                showToast('No SysEx imported - import a SysEx file first', 'warning');
+                showToast('Nothing is loaded yet', 'warning');
                 return;
             }
             
@@ -5971,8 +5957,9 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
             
             // Re-render
             renderCurrentView();
-            updateStatus('loaded', 'Reset to imported SysEx');
-            showToast('Reset to imported SysEx', 'success');
+            clearSession();
+            updateStatus('loaded', 'Back to how it was loaded');
+            showToast('Back to how it was loaded', 'success');
         }
         
         function applyAction(action, reverse) {
@@ -6283,9 +6270,6 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
             dataOrigin = session.origin || 'factory';
             loadedBuffer = null;
             sectionIndex = buildIndex(rawBuffer);
-            
-            // Initialize factory templates from restored SysEx
-            initFactoryTemplates();
             
             // Allow Reset to function after restore
             originalBuffer = new Uint8Array(rawBuffer);
@@ -8347,16 +8331,11 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
         // Each setup has unique channel (1-16 for setups 1-16, 13-14 for setups 17-18)
         // and group-specific CC/Note patterns
         
-        function initFactoryTemplates() {
-            if (!rawBuffer || !sectionIndex) {
-                console.error('Cannot init factory templates: no SysEx loaded');
-                return;
-            }
-            
-            FACTORY_TEMPLATES = [];
-            for (let setupIdx = 0; setupIdx < 18; setupIdx++) {
-                FACTORY_TEMPLATES[setupIdx] = captureSetupSnapshot(setupIdx);
-            }
+        // factoryBytes is always the factory dump, never an imported file or the user's own setups
+        function initFactoryTemplates(factoryBytes) {
+            const { get } = UC4.accessor(factoryBytes);
+            FACTORY_TEMPLATES = Array.from({ length: 18 }, (_, s) => captureSetupSnapshot(s, get));
+            differsFromFactoryCache.clear();
             
             // Initialize Ableton hashes for auto-labeling
             initAbletonHashes();
@@ -8423,15 +8402,17 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
         };
         
         // Snapshot functions
-        function captureSetupSnapshot(setupIdx) {
+        // get reads the dump being edited unless another dump's reader is given
+        function captureSetupSnapshot(setupIdx, get = getValue) {
+            const eight = (read, g) => Array.from({ length: 8 }, (_, i) => read(get, setupIdx, g, i));
             return {
                 groups: Array.from({ length: 8 }, (_, g) => ({
-                    name: getGroupName(setupIdx, g),
-                    encoders: Array.from({ length: 8 }, (_, i) => getEncoderData(setupIdx, g, i)),
-                    pushButtons: Array.from({ length: 8 }, (_, i) => getPushData(setupIdx, g, i)),
-                    greenButtons: Array.from({ length: 8 }, (_, i) => getGreenData(setupIdx, g, i)),
-                    faders: Array.from({ length: 8 }, (_, i) => getFaderData(setupIdx, g, i)),
-                    fader9: getFader9Data(setupIdx, g),
+                    name: UC4.readGroupName(get, setupIdx, g)?.display ?? `GrP${g + 1}`,
+                    encoders: eight(UC4.readEncoder, g),
+                    pushButtons: eight(UC4.readPush, g),
+                    greenButtons: eight(UC4.readGreen, g),
+                    faders: eight(UC4.readFader, g),
+                    fader9: UC4.readFader9(get, setupIdx, g),
                 })),
             };
         }
@@ -9150,6 +9131,10 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
         // Reset to Factory Dialog
         function showResetToFactoryDialog() {
             if (setupManagerSelection.size === 0) return;
+            if (!FACTORY_TEMPLATES) {
+                showToast('Factory settings aren\'t loaded. Reload the page and choose factory_default.syx when asked.', 'warning');
+                return;
+            }
             
             const indices = [...setupManagerSelection].sort((a, b) => a - b);
             const count = indices.length;
@@ -10002,6 +9987,7 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
                 }
                 
                 logAction(Action.FACTORY_LOADED, { source: 'fetch' });
+                initFactoryTemplates(bytes);
                 return bytes;
                 
             } catch (err) {
@@ -10101,6 +10087,7 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
                                 
                                 cleanup();
                                 logAction(Action.FACTORY_LOADED, { source: 'picker' });
+                                initFactoryTemplates(bytes);
                                 resolve(bytes);
                             } catch (err) {
                                 showError(ErrorCode.FILE_READ_FAILED, 'Could not read file');
@@ -10126,9 +10113,8 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
             loadedBuffer = new Uint8Array(bytes);
             sectionIndex = buildIndex(rawBuffer);
             
-            // Initialize factory templates from loaded SysEx
-            // Must be done before any differsFromFactory checks
-            initFactoryTemplates();
+            // Reset goes back to this until something else is loaded
+            originalBuffer = new Uint8Array(bytes);
             
             // Enable UI
             document.getElementById('setupSelect').disabled = false;
@@ -10187,6 +10173,8 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
                 
                 if (result === 'restore') {
                     logAction(Action.SESSION_RESTORE, { success: true });
+                    // Factory settings are still needed, to compare with and reset to
+                    if (window.location.protocol !== 'file:') await loadFactoryDefault();
                     restoreSession(savedSession);
                     return;
                 } else if (result === 'discard-permanently') {
