@@ -2880,7 +2880,7 @@
             <span class="btn-divider"></span>
             <button class="btn" id="uc4ConnectBtn" onclick="uc4Device.connect()">Connect UC4</button>
             <button class="btn" id="uc4ReadBtn" onclick="uc4Device.read()" title="Bring your setups in from the UC4, with a backup">Read from UC4</button>
-            <button class="btn" id="uc4SendBtn" onclick="uc4Device.send()" title="Send the setup you are looking at to the UC4">Send this setup</button>
+            <button class="btn" id="uc4SendBtn" onclick="uc4Device.send()" title="Send the setup you are looking at to the UC4">Send setup 1</button>
             <span class="btn-divider"></span>
             <button class="btn" id="undoBtn" onclick="undo()" disabled title="Undo (Ctrl+Z)">↶ Undo</button>
             <button class="btn" id="redoBtn" onclick="redo()" disabled title="Redo (Ctrl+Y)">↷ Redo</button>
@@ -5153,7 +5153,9 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
             });
         }
         
+        // Called whenever another setup is shown
         function updateGroupNames() {
+            document.getElementById('uc4SendBtn').textContent = `Send setup ${currentSetup + 1}`;
             document.getElementById('encoderGroupName').textContent = getGroupName(currentSetup, encoderGroup);
             document.getElementById('faderGroupName').textContent = getGroupName(currentSetup, faderGroup);
         }
