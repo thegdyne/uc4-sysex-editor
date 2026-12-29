@@ -5,7 +5,9 @@ Faderfox UC4 configuration. Two front ends share one dump-format core:
 - `index.html`: browser editor (do not restructure its UI).
 - `bin/uc4ctl`: CLI for dump, build, diff, get, check, ports and from-map. Spec: `docs/SPEC-uc4ctl.md` (source of truth; if code disagrees, say so).
 - `lib/uc4-sysex.js`: dump format (addressing, encoding, checksums, field packing, charset). Loaded by both.
-- `lib/uc4-config.js`: sparse setup configs (validate, apply, read, diff).
+- `lib/uc4-config.js`: sparse setup configs (validate, apply, read, diff). Loaded by both; the editor uses the diff.
+- `lib/uc4-webmidi.js`: the editor's Web MIDI connection. No page code, tested with a fake.
+- `lib/uc4-device-ui.js`: the editor's Connect, Read and Send dialogs. Checked in Chromium by `scripts/check-device-ui.js`.
 
 ## Programming the UC4 happens in rig-ctl
 
