@@ -2601,11 +2601,8 @@
         
         /* Disabled state for preview mode */
         body.preview-mode .file-actions .btn:not(.preview-allowed),
-        body.preview-mode .nav-bar select,
         body.preview-mode .nav-bar .btn,
-        body.preview-mode .group-tabs button,
         body.preview-mode .group-name-display,
-        body.preview-mode .focused-inline-group-selector .selector-tab,
         body.preview-mode .focused-inline-group-selector .group-name-badge {
             pointer-events: none;
             opacity: 0.5;
@@ -3658,6 +3655,7 @@ ${last ? `Last Error:
         
         function setValue(setupIdx, secId, bank, valueIdx, value) {
             if (!sectionIndex) return;
+            if (previewMode) return;  // A preview is read-only, whichever way an edit arrives
             
             const loc = UC4.locate(sectionIndex, setupIdx, secId, bank, valueIdx);
             if (!loc) {
@@ -5638,6 +5636,7 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
         // ============================================================
         
         function showGroupNameEditor(setupIdx, group) {
+            if (previewMode) { showToast('This is a preview. Import it to change it.', 'info'); return; }
             const data = getGroupNameData(setupIdx, group);
             const currentDisplay = data ? data.display : `GrP${group + 1}`;
             const hasNonCanonical = data?.hasNonCanonical || false;
@@ -5808,6 +5807,7 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
         // ============================================================
         
         function recordUndo(action) {
+            if (previewMode) return;
             if (!action.description) {
                 action.description = generateDescription(action);
             }
@@ -5827,6 +5827,7 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
         }
         
         function recordUndoCoalesced(action) {
+            if (previewMode) return;
             const last = undoStack[undoStack.length - 1];
             
             // Check if we should coalesce with previous action
@@ -11110,8 +11111,8 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
             document.body.classList.add('preview-mode');
             renderPreviewBanner();
             updateUndoRedoUI();
-            renderCurrentView();
             updateSetupDropdownLabels();
+            showCurrentSelection();
             
             showToast(`Previewing: ${entry.name}`, 'info');
         }
@@ -11170,21 +11171,26 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
             }
         }
         
-        function exitPreviewMode() {
+        // Setup menu, group buttons, names and view, all from the current selection
+        function showCurrentSelection() {
+            document.getElementById('setupSelect').value = String(currentSetup);
+            updateGroupTabs('encoderGroupTabs', encoderGroup);
+            updateGroupTabs('faderGroupTabs', faderGroup);
+            updateGroupNames();
+            rebuildConflictMap();
+            setView(currentView);
+        }
+        
+        // Every way out of a preview: back to the setup, groups and view from before it
+        function leavePreview() {
             if (!previewMode) return;
-            
-            // Restore UI state
             if (prePreviewState) {
                 currentSetup = prePreviewState.currentSetup;
                 encoderGroup = prePreviewState.encoderGroup;
                 faderGroup = prePreviewState.faderGroup;
                 currentView = prePreviewState.currentView;
-                if (typeof overviewTab !== 'undefined') {
-                    overviewTab = prePreviewState.overviewTab;
-                }
+                overviewTab = prePreviewState.overviewTab;
             }
-            
-            // Clear preview state
             previewBuffer = null;
             previewMode = false;
             previewEntry = null;
@@ -11192,16 +11198,18 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
             previewLabels.clear();
             prePreviewState = null;
             
-            // Update UI
             document.body.classList.remove('preview-mode');
             const banner = document.getElementById('previewBanner');
             if (banner) banner.remove();
             
             updateUndoRedoUI();
-            renderCurrentView();
             updateSetupDropdownLabels();
-            
-            // Reopen library modal
+            showCurrentSelection();
+        }
+        
+        function exitPreviewMode() {
+            if (!previewMode) return;
+            leavePreview();
             openLibraryModal();
         }
         
@@ -11215,16 +11223,7 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
             const entry = previewEntry;
             const configData = previewConfigData;
             
-            // Exit preview mode first
-            previewBuffer = null;
-            previewMode = false;
-            previewEntry = null;
-            previewConfigData = null;
-            previewLabels.clear();
-            prePreviewState = null;
-            document.body.classList.remove('preview-mode');
-            const banner = document.getElementById('previewBanner');
-            if (banner) banner.remove();
+            leavePreview();
             
             // Show import dialog (Phase 4)
             showImportDialog(entry, configData);
@@ -11739,20 +11738,7 @@ Acc: ${accs[data.acc] || '?'}, Display: ${disps[data.display] || '?'}`;
         }
         
         function exitPreviewModeIfActive() {
-            if (previewMode) {
-                // Clean exit without reopening library
-                previewBuffer = null;
-                previewMode = false;
-                previewEntry = null;
-                previewConfigData = null;
-                previewLabels.clear();
-                prePreviewState = null;
-                document.body.classList.remove('preview-mode');
-                const banner = document.getElementById('previewBanner');
-                if (banner) banner.remove();
-                updateUndoRedoUI();
-                renderCurrentView();
-            }
+            leavePreview();
         }
         
         function importLibraryEntry(entryId) {

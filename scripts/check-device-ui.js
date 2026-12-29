@@ -190,6 +190,37 @@ async function main() {
             assert.deepEqual(r, { untouched: true, same: true, mode: false }, e.id);
         }
 
+        // In a preview, a person can move around and change nothing
+        await page.evaluate(() => { selectSetup('6'); selectFaderGroup(3); setView('focused'); showCurrentSelection(); });
+        const mine = await page.evaluate(() => Array.from(rawBuffer).join());
+        await page.click('#libraryBtn');
+        await page.click('[onclick="previewLibraryEntry(\'generic-channel-per-group\')"]');
+        await page.waitForSelector('#previewBanner');
+        await page.click('#faderGroupTabs >> text="2"');
+        assert.deepEqual(await page.evaluate(() => [getFaderData(0, faderGroup, 0).channel, document.getElementById('faderGroupName').textContent]), [2, 'Ch 2']);
+        await shot(page, '6-preview');
+        await page.locator('#mainContent .selector-tab[data-group="4"]').first().click();
+        assert.equal(await page.evaluate(() => faderGroup), 4);
+        await page.click('#overviewBtn');
+        await page.locator('#mainContent td').nth(1).click();
+        await page.evaluate(() => { updateFader(0, 'cc', '99'); showGroupNameEditor(0, 0); });
+        assert.equal(await page.locator('#groupNameModal').count(), 0);
+        // Import, then cancel: back where we were
+        await page.getByRole('button', { name: 'Import This Config' }).click();
+        await page.evaluate(() => closeLibraryImportDialog());
+        assert.deepEqual(await page.evaluate(() => [previewMode, currentSetup, faderGroup, currentView, setupSelect.value]), [false, 6, 3, 'focused', '6']);
+        assert.equal(await page.evaluate(() => Array.from(rawBuffer).join()), mine);
+        assert.equal(await page.evaluate(() => undoStack.length), 0);
+        // The second setup of a two-setup entry can be looked at
+        await page.click('#libraryBtn');
+        await page.click('[onclick="previewLibraryEntry(\'elektron-digitakt2\')"]');
+        await page.waitForSelector('#previewBanner');
+        await page.selectOption('#setupSelect', '1');
+        assert.equal(await page.evaluate(() => currentSetup), 1);
+        await page.getByRole('button', { name: 'Close Preview' }).click();
+        await page.evaluate(() => closeLibraryModal());
+        assert.equal(await page.evaluate(() => setupSelect.value), '6');
+
         // Every library entry imports without a warning
         for (const id of ['elektron-digitakt2', 'generic-cc-sequential', 'generic-channel-per-group']) {
             const ok = await page.evaluate(async (entryId) => {
