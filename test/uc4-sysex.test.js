@@ -155,11 +155,18 @@ test('group name charset', () => {
     assert.equal(UC4.readGroupName(acc.get, 0, 0).display, 'GrP1');
 });
 
+test('M, U and Y have the codes a real UC4 shows (21, 29, 31)', () => {
+    // Gareth's UC4, 2026-12-29, photographed: codes 21,21,29,29 show two wide n shapes, then two U.
+    // Y = 31 is from an earlier hardware note and the Faderfox list.
+    assert.deepEqual(UC4.stringToGroupNameValues('MUYn').values, [21, 29, 31, 22]);
+    assert.equal([21, 29, 31, 22].map(v => UC4.decodeGroupNameByte(v).glyph).join(''), 'MUYn');
+});
+
 test('specs/UC4_JSON_SCHEMA.md glyph table matches GLYPH_TABLE', () => {
     const md = fs.readFileSync(path.join(__dirname, '..', 'specs', 'UC4_JSON_SCHEMA.md'), 'utf8');
     const rows = [...md.matchAll(/^\| (\d+) \| `(.)` \|/gm)].map(m => [Number(m[1]), m[2]]);
-    const doc = Object.fromEntries(rows.filter(([v]) => v <= 30));
-    for (let v = 0; v <= 30; v++) assert.equal(doc[v], UC4.GLYPH_TABLE[v], `value ${v}`);
+    const doc = Object.fromEntries(rows.filter(([v]) => v <= 31));
+    for (let v = 0; v <= 31; v++) assert.equal(doc[v], UC4.GLYPH_TABLE[v], `value ${v}`);
     const extra = Object.fromEntries(rows.filter(([v]) => v > 31));
     assert.deepEqual(extra, { 33: '-', 34: '_', 38: ' ' });
 });

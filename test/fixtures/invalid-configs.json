@@ -20,7 +20,7 @@
   { "rule": "enum integer out of range", "config": { "setup": 5, "groups": { "1": { "encoders": { "1": { "acc": 4 } } } } }, "expect": "enc 1 acc: 4 is not one of" },
   { "rule": "button type integer is a nibble value", "config": { "setup": 5, "groups": { "1": { "green": { "1": { "type": 2 } } } } }, "expect": "green 1 type: 2 is not one of" },
   { "rule": "push display has no EXt", "config": { "setup": 5, "groups": { "1": { "push": { "1": { "display": "EXt" } } } } }, "expect": "push 1 display: \"EXt\" is not one of" },
-  { "rule": "group name invalid character", "config": { "setup": 5, "groups": { "1": { "name": "DRUM" } } }, "expect": "setup 5 group 1 name: \"DRUM\": character \"M\"" },
+  { "rule": "group name invalid character", "config": { "setup": 5, "groups": { "1": { "name": "KICK" } } }, "expect": "setup 5 group 1 name: \"KICK\": character \"K\"" },
   { "rule": "group name too long", "config": { "setup": 5, "groups": { "1": { "name": "LOOPS" } } }, "expect": "\"LOOPS\" is longer than 4 characters" },
   { "rule": "group name non-ascii", "config": { "setup": 5, "groups": { "1": { "name": "bäss" } } }, "expect": "character \"ä\"" },
   { "rule": "CCAh cc above 31 (same control)", "config": { "setup": 5, "groups": { "1": { "encoders": { "2": { "type": "CCAh", "cc": 40 } } } } }, "apply": true, "expect": "setup 5 group 1 enc 2 cc: 40 is out of range 0-31 for CCAh" },

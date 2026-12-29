@@ -192,7 +192,7 @@ test('from-map --layout: repeats allowed; fails on unknown id, missing id, wrong
 test('group names: invalid characters fail with the nearest valid name', () => {
     const l = JSON.parse(JSON.stringify(LAYOUT));
     l.groups[1].name = 'MIXr';
-    assert.throws(() => withLayout(l), (e) => e.errors.some(x => x.includes('character "M"') && x.includes('nearest: "nIHr"')));
+    assert.throws(() => withLayout(l), (e) => e.errors.some(x => x.includes('character "X"') && x.includes('nearest: "MIHr"')));
     assert.equal(CFG.nearestGroupName('VERB'), 'UErb');
 });
 
