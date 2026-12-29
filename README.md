@@ -16,7 +16,8 @@ In Chrome or Edge, with the UC4 plugged straight into the computer by USB:
 
 1. **Read from UC4** brings all 18 setups (or just one) into the editor and downloads a backup.
 2. Edit.
-3. **Send this setup** lists what will change, then replaces that one setup. The other 17 aren't touched.
+3. **Send setup 5** (or whichever you're editing) lists what will change, then replaces that one setup. Turn the UC4 to
+   the same setup first, as the dialog says: it may save into whichever setup it's on.
 
 The UC4 can't be asked for its setups and never answers, so each direction needs a step on the unit. The dialogs
 show which, and the UC4's display tells you whether a send was stored. Other browsers can still use Import and
@@ -61,7 +62,7 @@ Export SysEx with a separate SysEx app.
 1. Open index.html in your browser
 2. Factory defaults load automatically
 3. Edit in Focused view or navigate with Overview
-4. Send this setup, or Export SysEx and use a SysEx app
+4. Send the setup, or Export SysEx and use a SysEx app
 ```
 
 No installation required. Works entirely in the browser.

@@ -87,7 +87,8 @@ async function main() {
         });
         await page.click('#uc4SendBtn');
         assert.match(await text(page), /2 changes/);
-        assert.match(await text(page), /SE14/);
+        assert.match(await text(page), /Make sure your UC4 shows SE14 first/);
+        assert.equal(await page.textContent('#uc4SendBtn'), 'Send setup 14');
         await shot(page, '3-send');
         await page.evaluate(() => { window.uc4Busy = true; });
         await press(page, 'Send setup 14');
@@ -209,6 +210,7 @@ async function main() {
         await page.getByRole('button', { name: 'Import This Config' }).click();
         await page.evaluate(() => closeLibraryImportDialog());
         assert.deepEqual(await page.evaluate(() => [previewMode, currentSetup, faderGroup, currentView, setupSelect.value]), [false, 6, 3, 'focused', '6']);
+        assert.equal(await page.textContent('#uc4SendBtn'), 'Send setup 7');
         assert.equal(await page.evaluate(() => Array.from(rawBuffer).join()), mine);
         assert.equal(await page.evaluate(() => undoStack.length), 0);
         // The second setup of a two-setup entry can be looked at
